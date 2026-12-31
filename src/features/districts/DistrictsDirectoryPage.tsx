@@ -63,7 +63,7 @@ export function DistrictsDirectoryPage({ onNavigate }: DistrictsDirectoryPagePro
   return (
     <div className="relative z-10 min-h-screen pb-28">
       {/* Clean Editorial Masthead */}
-      <header className="mx-auto max-w-7xl px-6 pb-12 pt-16 md:px-10 md:pt-20">
+      <header className="mx-auto max-w-7xl pl-[4.75rem] pr-6 pb-12 pt-16 sm:pl-24 md:pr-10 md:pt-20 2xl:px-10">
         <div className="max-w-2xl space-y-5">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
             <nav aria-label="Explore view" className="flex items-center gap-4">
@@ -97,7 +97,7 @@ export function DistrictsDirectoryPage({ onNavigate }: DistrictsDirectoryPagePro
 
       {/* Single-Row Sticky Hairline Filter Bar */}
       <div className="sticky top-0 z-30 border-y border-white/18 bg-[#224056]/48 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-3.5 md:px-10 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 pl-[4.75rem] pr-6 py-3.5 sm:pl-24 md:pr-10 2xl:px-10 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           <div
             role="tablist"
             aria-label="Filter by division"
@@ -166,7 +166,7 @@ export function DistrictsDirectoryPage({ onNavigate }: DistrictsDirectoryPagePro
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl space-y-20 px-6 pt-16 md:px-10">
+      <div className="mx-auto max-w-7xl space-y-20 pl-[4.75rem] pr-6 pt-16 sm:pl-24 md:pr-10 2xl:px-10">
         {filtered.length === 0 ? (
           <EmptyState
             title="No matching districts"

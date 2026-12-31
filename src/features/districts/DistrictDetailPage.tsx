@@ -89,7 +89,7 @@ export function DistrictDetailPage({ slug, onNavigate }: DistrictDetailPageProps
         />
 
         {/* Breadcrumb */}
-        <div className="relative z-10 mx-auto mb-auto flex w-full max-w-7xl items-center justify-between px-6 pt-8 md:px-10 md:pt-10">
+        <div className="relative z-10 mx-auto mb-auto flex w-full max-w-7xl items-center justify-between pl-[4.75rem] pr-6 pt-8 sm:pl-24 md:pr-10 md:pt-10 2xl:px-10">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-xs text-warm-white/75"
@@ -117,7 +117,7 @@ export function DistrictDetailPage({ slug, onNavigate }: DistrictDetailPageProps
           </button>
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-12 pt-24 md:px-10 md:pb-14">
+        <div className="relative z-10 mx-auto w-full max-w-7xl pl-[4.75rem] pr-6 pb-12 pt-24 sm:pl-24 md:pr-10 md:pb-14 2xl:px-10">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl space-y-4">
               <p className="text-xs font-medium tracking-[0.08em] text-aqua">
@@ -149,7 +149,7 @@ export function DistrictDetailPage({ slug, onNavigate }: DistrictDetailPageProps
 
       {/* Frameless Facts Ribbon */}
       <section aria-label="District overview facts" className="border-y border-white/18 bg-white/[0.06] backdrop-blur-2xl">
-        <div className="mx-auto max-w-7xl px-6 py-7 md:px-10">
+        <div className="mx-auto max-w-7xl pl-[4.75rem] pr-6 py-7 sm:pl-24 md:pr-10 2xl:px-10">
           <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4 lg:divide-x lg:divide-white/10">
             <div>
               <dt className="text-[11px] tracking-[0.06em] text-muted">Division</dt>
@@ -175,7 +175,7 @@ export function DistrictDetailPage({ slug, onNavigate }: DistrictDetailPageProps
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-24 px-6 pt-16 md:px-10 md:pt-20">
+      <div className="mx-auto max-w-7xl space-y-24 pl-[4.75rem] pr-6 pt-16 sm:pl-24 md:pr-10 md:pt-20 2xl:px-10">
         {/* Frameless Asymmetric Destinations Showcase */}
         <section aria-labelledby="district-places-heading" className="space-y-8">
           <div className="flex flex-col gap-2 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">

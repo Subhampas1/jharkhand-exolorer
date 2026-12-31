@@ -15,7 +15,7 @@ export function HomePage() {
   const [pathname, navigate] = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
 
-  // Cloud density is always 100% and wind is always full — only lighting mode is selectable
+  // Clouds breathe naturally low-to-medium with calm mountain drift — lighting mode is selectable
   const [moodId, setMoodId] = useState<CloudMoodId>('dawn');
 
   const isHome = pathname === '/';
@@ -91,7 +91,7 @@ export function HomePage() {
         cloudSettings={{ moodId, setMoodId }}
       />
 
-      <main className={isHome ? 'relative z-10 flex-1' : 'relative z-10 flex-1 pl-14 sm:pl-16'}>
+      <main className="relative z-10 flex-1 w-full">
         {renderContent()}
       </main>
 

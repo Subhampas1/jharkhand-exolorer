@@ -18,6 +18,13 @@ npm run build
 npm run dev
 ```
 
+## Deploy on Vercel (via GitHub)
+
+1. Push this repository to GitHub.
+2. In Vercel, choose **Add New → Project** and import your GitHub repository.
+3. Vercel automatically detects Vite and reads `vercel.json` (`buildCommand: npm run build`, `outputDirectory: dist`, and SPA rewrites so routes like `/explore`, `/destinations/:slug`, `/districts`, and `/plan` work on direct load and refresh).
+4. Click **Deploy**. No environment variables are required for the public explorer.
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)

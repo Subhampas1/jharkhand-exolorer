@@ -251,7 +251,7 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
   };
 
   return (
-    <section className="relative z-10 mx-auto max-w-7xl px-6 py-12 md:px-10 md:py-16 space-y-14">
+    <section className="relative z-10 mx-auto max-w-7xl pl-[4.75rem] pr-6 py-12 sm:pl-24 md:pr-10 md:py-16 2xl:px-10 space-y-14">
       {/* Editorial masthead + live distance ribbon */}
       <header className="flex flex-col gap-6 border-b border-white/10 pb-7 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-2.5 max-w-2xl">
