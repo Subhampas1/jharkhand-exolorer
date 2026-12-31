@@ -54,7 +54,7 @@ export function IconicLandmarksAccordion({
         <div>
           <p className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-aqua">
             <span className="h-[1px] w-6 bg-aqua/75" aria-hidden="true" />
-            Signature Trio
+            Signature Collection
           </p>
           <h2
             id="highlights-heading"
@@ -64,12 +64,12 @@ export function IconicLandmarksAccordion({
           </h2>
         </div>
         <p className="max-w-sm text-xs leading-relaxed text-muted">
-          Hover or tap a panel to unfold Jharkhand’s most celebrated temple, sunrise ridge, and forest reserve.
+          Hover or tap a panel to unfold Jharkhand’s celebrated temples, waterfalls, sunrise ridges, and forests.
         </p>
       </div>
 
       {/* Desktop fluid accordion + mobile stacked cards */}
-      <div className="flex flex-col gap-4 lg:h-[460px] lg:flex-row lg:gap-5">
+      <div className="flex flex-col gap-4 lg:h-[460px] lg:flex-row lg:gap-4">
         {entries.map(({ place, dossier }, idx) => {
           const isActive = idx === activeIdx;
           const saved = hasStop(place.slug);
@@ -81,10 +81,10 @@ export function IconicLandmarksAccordion({
               onFocusCapture={() => setActiveIdx(idx)}
               className={cn(
                 'group relative overflow-hidden rounded-[2rem] border transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                'min-h-[290px] lg:min-h-0',
+                'min-h-[270px] lg:min-h-0',
                 isActive
-                  ? 'border-[#f0cfa0]/55 lg:flex-[2.45] shadow-[0_26px_70px_rgba(8,22,36,0.38)]'
-                  : 'border-white/20 lg:flex-[1] shadow-[0_14px_38px_rgba(8,22,36,0.22)]',
+                  ? 'border-[#f0cfa0]/55 lg:flex-[3.2] shadow-[0_26px_70px_rgba(8,22,36,0.38)]'
+                  : 'border-white/20 lg:flex-[0.85] shadow-[0_14px_38px_rgba(8,22,36,0.22)]',
               )}
             >
               {/* Full-bleed live photograph with slow zoom on active */}

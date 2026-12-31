@@ -1,5 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, MapPin, Plus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Plus,
+} from 'lucide-react';
 import { EditorialImage } from '../../../components/ui/EditorialImage';
 import { cn } from '../../../lib/utils';
 import { useTripPlan } from '../../../hooks/useTripPlan';
@@ -30,6 +38,14 @@ const SHOWCASE_ITEMS: ReadonlyArray<{
   { slug: 'maluti-temples', artStyle: 'sohrai', artLabel: 'Sohrai Mural' },
   { slug: 'lodh-falls', artStyle: 'kohvar', artLabel: 'Kohvar Arch' },
   { slug: 'betla-national-park', artStyle: 'sohrai', artLabel: 'Sohrai Mural' },
+  { slug: 'parasnath-hill', artStyle: 'paitkar', artLabel: 'Paitkar Scroll' },
+  { slug: 'dassam-falls', artStyle: 'kohvar', artLabel: 'Kohvar Arch' },
+  { slug: 'rajrappa-temple', artStyle: 'sohrai', artLabel: 'Sohrai Mural' },
+  { slug: 'palamu-forts', artStyle: 'paitkar', artLabel: 'Paitkar Scroll' },
+  { slug: 'dimna-lake', artStyle: 'kohvar', artLabel: 'Kohvar Arch' },
+  { slug: 'trikut-pahar', artStyle: 'sohrai', artLabel: 'Sohrai Mural' },
+  { slug: 'hirni-falls', artStyle: 'paitkar', artLabel: 'Paitkar Scroll' },
+  { slug: 'maithon-dam', artStyle: 'kohvar', artLabel: 'Kohvar Arch' },
 ];
 
 function clamp01(value: number): number {
@@ -62,9 +78,12 @@ function FolkShowcaseRow({
   onToggleSave,
 }: FolkShowcaseRowProps) {
   const rowRef = useRef<HTMLElement | null>(null);
-  const [progress, setProgress] = useState(0);
-  const [parallax, setParallax] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
+  const artRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<HTMLDivElement | null>(null);
+  const innerImgRef = useRef<HTMLDivElement | null>(null);
+  const haloRef = useRef<HTMLDivElement | null>(null);
+  const captionRef = useRef<HTMLDivElement | null>(null);
+  const [frameRevealed, setFrameRevealed] = useState(false);
 
   const imageOnLeft = index % 2 === 0;
   const dossier = useMemo(() => getPlaceDossier(place), [place]);
@@ -72,62 +91,95 @@ function FolkShowcaseRow({
   const photoSrc = getRealPlacePhoto(place.slug, place.imageSrc);
 
   useEffect(() => {
-    const checkViewport = () => setIsMobile(window.innerWidth < 768);
-    checkViewport();
-    window.addEventListener('resize', checkViewport, { passive: true });
-    return () => window.removeEventListener('resize', checkViewport);
-  }, []);
+    const el = rowRef.current;
+    if (!el) return;
 
-  useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const applyValues = (progress: number, parallax: number) => {
+      const inv = 1 - progress;
+      const slidePx = window.innerWidth < 768 ? 22 : 68;
+      const artTx = (imageOnLeft ? -slidePx : slidePx) * inv;
+      const textTx = (imageOnLeft ? slidePx * 0.8 : -slidePx * 0.8) * inv;
+      const textTy = 22 * inv;
+      const artTy = 24 * inv;
+      const innerShiftY = parallax * -16;
+
+      if (artRef.current) {
+        artRef.current.style.transform = `translate3d(${artTx.toFixed(1)}px, ${artTy.toFixed(1)}px, 0)`;
+        artRef.current.style.opacity = String(0.18 + 0.82 * progress);
+      }
+      if (textRef.current) {
+        textRef.current.style.transform = `translate3d(${textTx.toFixed(1)}px, ${textTy.toFixed(1)}px, 0)`;
+        textRef.current.style.opacity = String(0.1 + 0.9 * progress);
+      }
+      if (innerImgRef.current) {
+        innerImgRef.current.style.transform = `translate3d(0, ${innerShiftY.toFixed(1)}px, 0) scale(1.09)`;
+      }
+      if (haloRef.current) {
+        haloRef.current.style.opacity = String(0.35 + 0.55 * progress);
+      }
+      if (captionRef.current) {
+        captionRef.current.style.opacity = String(Math.max(0, (progress - 0.25) / 0.75));
+      }
+    };
+
     if (prefersReduced) {
-      setProgress(1);
-      setParallax(0);
+      applyValues(1, 0);
+      setFrameRevealed(true);
       return;
     }
 
+    let isVisible = false;
     let rafId = 0;
 
     const update = () => {
       rafId = 0;
-      const el = rowRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
+      const node = rowRef.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
       const vh = window.innerHeight || 1;
 
-      // Slowly paint the mural and part the clouds as the chapter rises into view
       const rawEnter = (vh * 0.96 - rect.top) / (vh * 0.72);
       const eased = easeOutCubic(clamp01(rawEnter));
-      setProgress(eased);
-
       const centerRatio = (rect.top + rect.height / 2 - vh / 2) / vh;
-      setParallax(Math.max(-1, Math.min(1, centerRatio)));
+      const clampedParallax = Math.max(-1, Math.min(1, centerRatio));
+
+      applyValues(eased, clampedParallax);
     };
 
     const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(update);
+      if (!isVisible || rafId) return;
+      rafId = window.requestAnimationFrame(update);
     };
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          setFrameRevealed(true);
+          update();
+        }
+      },
+      { rootMargin: '200px 0px 200px 0px' },
+    );
+
+    observer.observe(el);
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
+      observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
-
-  const inv = 1 - progress;
-  const slidePx = isMobile ? 26 : 84;
-  const artTx = (imageOnLeft ? -slidePx : slidePx) * inv;
-  const textTx = (imageOnLeft ? slidePx * 0.85 : -slidePx * 0.85) * inv;
-  const textTy = 26 * inv;
-  const artTy = 30 * inv;
-  const innerShiftY = parallax * -20;
+  }, [imageOnLeft]);
 
   return (
     <article
@@ -135,30 +187,31 @@ function FolkShowcaseRow({
       className="relative mx-auto w-full max-w-[1320px] py-14 sm:py-22 lg:py-28"
       aria-label={place.name}
     >
-      {/* Subtle misty halo drifting directly behind the painting (no box!) */}
+      {/* Feathered misty halo without software blur filter — silky 60fps scroll */}
       <div
+        ref={haloRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -z-10 h-[30rem] w-[30rem] rounded-full blur-[120px]"
+        className="pointer-events-none absolute -z-10 h-[36rem] w-[36rem] rounded-full [will-change:opacity]"
         style={{
-          background: `radial-gradient(circle, rgba(226, 238, 248, 0.22) 0%, ${theme.accentHex}1e 48%, transparent 72%)`,
-          top: '14%',
-          left: imageOnLeft ? '4%' : 'auto',
-          right: imageOnLeft ? 'auto' : '4%',
-          opacity: 0.35 + 0.55 * progress,
+          background: `radial-gradient(circle, rgba(226, 238, 248, 0.16) 0%, ${theme.accentHex}18 36%, transparent 70%)`,
+          top: '10%',
+          left: imageOnLeft ? '2%' : 'auto',
+          right: imageOnLeft ? 'auto' : '2%',
+          opacity: 0.4,
         }}
       />
 
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
         {/* Animated Jharkhand Traditional Painting Aperture unveiling the place through clouds */}
         <div
+          ref={artRef}
           className={cn(
-            'lg:col-span-7',
+            'lg:col-span-7 [will-change:transform,opacity]',
             imageOnLeft ? 'lg:order-1' : 'lg:order-2',
           )}
           style={{
-            transform: `translate3d(${artTx.toFixed(2)}px, ${artTy.toFixed(2)}px, 0)`,
-            opacity: 0.16 + 0.84 * progress,
-            willChange: 'transform, opacity',
+            transform: `translate3d(${imageOnLeft ? '-40px' : '40px'}, 24px, 0)`,
+            opacity: 0.18,
           }}
         >
           <button
@@ -169,14 +222,14 @@ function FolkShowcaseRow({
           >
             <FolkPaintingFrame
               style={artStyle}
-              progress={progress}
+              progress={frameRevealed ? 1 : 0.85}
               accentHex={theme.accentHex}
             >
               <div
-                className="h-full w-full"
+                ref={innerImgRef}
+                className="h-full w-full [will-change:transform]"
                 style={{
-                  transform: `translate3d(0, ${innerShiftY.toFixed(2)}px, 0) scale(1.10)`,
-                  willChange: 'transform',
+                  transform: 'translate3d(0, 0, 0) scale(1.09)',
                 }}
               >
                 <EditorialImage
@@ -191,10 +244,9 @@ function FolkShowcaseRow({
 
             {/* Delicate floating caption below the painted silhouette (no box) */}
             <div
-              className="mt-4 flex items-center justify-between gap-4 px-4 sm:px-8 text-[11px] tracking-[0.14em] uppercase text-[#eef4f8]/80"
-              style={{
-                opacity: Math.max(0, (progress - 0.25) / 0.75),
-              }}
+              ref={captionRef}
+              className="mt-4 flex items-center justify-between gap-4 px-4 sm:px-8 text-[11px] tracking-[0.14em] uppercase text-[#eef4f8]/80 [will-change:opacity]"
+              style={{ opacity: 0 }}
             >
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3 w-3 text-[#f0cfa0]" aria-hidden="true" />
@@ -207,14 +259,14 @@ function FolkShowcaseRow({
 
         {/* Cardless Typography Floating Directly on the Seamless Blue Mist Sky */}
         <div
+          ref={textRef}
           className={cn(
-            'lg:col-span-5',
+            'lg:col-span-5 [will-change:transform,opacity]',
             imageOnLeft ? 'lg:order-2 lg:pl-4' : 'lg:order-1 lg:pr-4',
           )}
           style={{
-            transform: `translate3d(${textTx.toFixed(2)}px, ${textTy.toFixed(2)}px, 0)`,
-            opacity: 0.08 + 0.92 * progress,
-            willChange: 'transform, opacity',
+            transform: `translate3d(${imageOnLeft ? '32px' : '-32px'}, 22px, 0)`,
+            opacity: 0.1,
           }}
         >
           <div className="space-y-6">
@@ -299,6 +351,218 @@ function FolkShowcaseRow({
   );
 }
 
+interface MobilePlacesSliderProps {
+  items: ReadonlyArray<{
+    slug: string;
+    artStyle: FolkArtStyle;
+    artLabel: string;
+    place: JharkhandPlace;
+  }>;
+  onNavigate: (to: string) => void;
+  hasStop: (slug: string) => boolean;
+  onToggleSave: (slug: string) => void;
+}
+
+function MobilePlacesSlider({
+  items,
+  onNavigate,
+  hasStop,
+  onToggleSave,
+}: MobilePlacesSliderProps) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const handleScroll = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const children = Array.from(track.children) as HTMLElement[];
+    if (children.length === 0) return;
+
+    const trackCenter = track.scrollLeft + track.clientWidth / 2;
+    let closest = 0;
+    let bestDist = Infinity;
+    children.forEach((child, idx) => {
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(childCenter - trackCenter);
+      if (dist < bestDist) {
+        bestDist = dist;
+        closest = idx;
+      }
+    });
+    setActiveIndex((prev) => (prev === closest ? prev : closest));
+  }, []);
+
+  const scrollToSlide = (idx: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const clamped = Math.max(0, Math.min(items.length - 1, idx));
+    const child = track.children[clamped] as HTMLElement | undefined;
+    if (!child) return;
+    const targetLeft = child.offsetLeft - (track.clientWidth - child.offsetWidth) / 2;
+    track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  };
+
+  return (
+    <div className="lg:hidden -mx-4 sm:-mx-8 py-4">
+      {/* Top counter + glass Prev / Next tap buttons */}
+      <div className="mb-5 flex items-center justify-between px-4 sm:px-8">
+        <div className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#f0cfa0]">
+          <span className="h-[1px] w-6 bg-[#f0cfa0]/75" aria-hidden="true" />
+          <span className="font-mono tabular-nums text-[#fff6e8]">
+            {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => scrollToSlide(activeIndex - 1)}
+            disabled={activeIndex === 0}
+            aria-label="Previous place"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.26] bg-white/[0.09] text-white backdrop-blur-xl transition-all hover:bg-white/[0.18] disabled:opacity-35 cursor-pointer disabled:cursor-default"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSlide(activeIndex + 1)}
+            disabled={activeIndex === items.length - 1}
+            aria-label="Next place"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.26] bg-white/[0.09] text-white backdrop-blur-xl transition-all hover:bg-white/[0.18] disabled:opacity-35 cursor-pointer disabled:cursor-default"
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Native touch swipe carousel with snap-center and peeking neighbor card */}
+      <div
+        ref={trackRef}
+        onScroll={handleScroll}
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[8vw] sm:px-8 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [-webkit-overflow-scrolling:touch]"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured places of Jharkhand"
+      >
+        {items.map((item, idx) => {
+          const dossier = getPlaceDossier(item.place);
+          const theme = PLACE_THEMES[dossier.theme];
+          const photoSrc = getRealPlacePhoto(item.place.slug, item.place.imageSrc);
+          const saved = hasStop(item.slug);
+
+          return (
+            <article
+              key={item.slug}
+              className={cn(
+                'w-[84vw] max-w-[390px] sm:w-[48vw] sm:max-w-[430px] shrink-0 snap-center flex flex-col gap-4 rounded-[28px] border border-white/[0.20] bg-[linear-gradient(155deg,rgba(255,255,255,0.10)_0%,rgba(24,49,69,0.28)_100%)] p-3.5 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_18px_46px_rgba(8,22,36,0.32)] transition-opacity duration-300',
+                idx === activeIndex ? 'opacity-100' : 'opacity-82',
+              )}
+              aria-label={item.place.name}
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate(`/destinations/${item.slug}`)}
+                aria-label={`Open ${item.place.name}`}
+                className="group relative block w-full cursor-pointer text-left"
+              >
+                <FolkPaintingFrame
+                  style={item.artStyle}
+                  progress={1}
+                  accentHex={theme.accentHex}
+                >
+                  <EditorialImage
+                    src={photoSrc}
+                    fallbackSrc={item.place.imageSrc}
+                    alt={item.place.imageAlt}
+                    fallbackLabel={item.place.name}
+                    className="h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                </FolkPaintingFrame>
+              </button>
+
+              <div className="flex flex-1 flex-col justify-between gap-4 px-1 pb-1">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.16em]">
+                    <span className="inline-flex items-center gap-1 text-[#eef4f8]/82">
+                      <MapPin className="h-3 w-3 text-[#f0cfa0]" aria-hidden="true" />
+                      {item.place.districtName}
+                    </span>
+                    <span className="text-[#f0cfa0]/85">{item.artLabel}</span>
+                  </div>
+
+                  <h3 className="font-display text-[1.7rem] font-normal leading-[1.08] tracking-[-0.02em] text-[#fffaf2]">
+                    {item.place.name}
+                  </h3>
+
+                  <p className="line-clamp-3 text-[13.5px] font-light leading-relaxed text-[#e6f0f8]/85">
+                    {dossier.famousFor}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/destinations/${item.slug}`)}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#fff6e6]/45 bg-[#fff8ed]/18 px-4 py-2 text-xs font-semibold text-[#fffdf8] backdrop-blur-md transition-colors hover:bg-[#fff8ed]/28 cursor-pointer"
+                  >
+                    Explore
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleSave(item.slug)}
+                    className={cn(
+                      'inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap',
+                      saved
+                        ? 'border border-[#f0cfa0]/70 bg-[#e8be82]/22 text-[#fff3dc]'
+                        : 'border border-white/24 bg-white/[0.07] text-[#eef5fa]/90 hover:border-white/48',
+                    )}
+                  >
+                    {saved ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        Saved
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        Plan
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Tactile dot pagination synced with swipe */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 px-4" role="tablist" aria-label="Slide pagination">
+        {items.map((item, idx) => {
+          const active = idx === activeIndex;
+          return (
+            <button
+              key={item.slug}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={`Go to ${item.place.name}`}
+              onClick={() => scrollToSlide(idx)}
+              className={cn(
+                'h-1.5 rounded-full transition-all duration-300 cursor-pointer',
+                active
+                  ? 'w-5 bg-[#f0cfa0] shadow-[0_0_10px_rgba(240,207,160,0.65)]'
+                  : 'w-1.5 bg-white/30 hover:bg-white/55',
+              )}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function HomeScrollShowcase({ onNavigate }: HomeScrollShowcaseProps) {
   const { hasStop, toggleStop } = useTripPlan();
 
@@ -329,53 +593,53 @@ export function HomeScrollShowcase({ onNavigate }: HomeScrollShowcaseProps) {
       {/* Billowing soft cloud sea directly spanning the bottom edge of the Parasnath hero photo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[-10%] top-0 z-[1] h-[340px] sm:h-[420px] overflow-hidden"
+        className="pointer-events-none absolute inset-x-[-10%] top-0 z-[1] h-[340px] sm:h-[420px] overflow-hidden [contain:strict]"
       >
         <div
-          className="ambient-mist-veil absolute left-[-6%] top-12 h-[220px] w-[58%] rounded-full blur-[54px]"
+          className="ambient-mist-veil absolute left-[-6%] top-12 h-[220px] w-[58%] rounded-full [will-change:transform]"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgba(226, 232, 236, 0.42) 0%, rgba(164, 190, 208, 0.28) 48%, transparent 74%)',
+              'radial-gradient(ellipse at center, rgba(226, 232, 236, 0.34) 0%, rgba(164, 190, 208, 0.20) 44%, transparent 72%)',
           }}
         />
         <div
-          className="ambient-ridge-mist absolute right-[-8%] top-20 h-[230px] w-[56%] rounded-full blur-[60px]"
+          className="ambient-ridge-mist absolute right-[-8%] top-20 h-[230px] w-[56%] rounded-full [will-change:transform]"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgba(212, 224, 234, 0.36) 0%, rgba(130, 166, 192, 0.26) 52%, transparent 76%)',
+              'radial-gradient(ellipse at center, rgba(212, 224, 234, 0.30) 0%, rgba(130, 166, 192, 0.18) 48%, transparent 74%)',
           }}
         />
         <div
-          className="ambient-dawn-glow absolute left-[18%] top-24 h-[210px] w-[62%] rounded-full blur-[64px]"
+          className="ambient-dawn-glow absolute left-[18%] top-24 h-[210px] w-[62%] rounded-full [will-change:transform]"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgba(242, 222, 190, 0.22) 0%, rgba(154, 184, 206, 0.26) 45%, transparent 74%)',
+              'radial-gradient(ellipse at center, rgba(242, 222, 190, 0.20) 0%, rgba(154, 184, 206, 0.20) 44%, transparent 72%)',
           }}
         />
       </div>
 
       {/* Continuous drifting cloud atmosphere along the full blue sky journey */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden [contain:strict]">
         <div
-          className="ambient-mist-veil absolute -left-32 top-[16%] h-[34rem] w-[46rem] rounded-full blur-[120px]"
-          style={{ background: 'radial-gradient(circle, rgba(164, 198, 222, 0.22), transparent 68%)' }}
+          className="ambient-mist-veil absolute -left-32 top-[16%] h-[38rem] w-[50rem] rounded-full [will-change:transform]"
+          style={{ background: 'radial-gradient(circle, rgba(164, 198, 222, 0.18) 0%, rgba(164, 198, 222, 0.06) 42%, transparent 70%)' }}
         />
         <div
-          className="ambient-ridge-mist absolute -right-32 top-[34%] h-[38rem] w-[48rem] rounded-full blur-[125px]"
-          style={{ background: 'radial-gradient(circle, rgba(228, 208, 178, 0.16), transparent 68%)' }}
+          className="ambient-ridge-mist absolute -right-32 top-[34%] h-[42rem] w-[52rem] rounded-full [will-change:transform]"
+          style={{ background: 'radial-gradient(circle, rgba(228, 208, 178, 0.14) 0%, rgba(228, 208, 178, 0.04) 42%, transparent 70%)' }}
         />
         <div
-          className="ambient-dawn-glow absolute left-[10%] top-[56%] h-[36rem] w-[50rem] rounded-full blur-[130px]"
-          style={{ background: 'radial-gradient(circle, rgba(146, 188, 214, 0.20), transparent 68%)' }}
+          className="ambient-dawn-glow absolute left-[10%] top-[56%] h-[40rem] w-[54rem] rounded-full [will-change:transform]"
+          style={{ background: 'radial-gradient(circle, rgba(146, 188, 214, 0.16) 0%, rgba(146, 188, 214, 0.05) 42%, transparent 70%)' }}
         />
         <div
-          className="ambient-mist-veil absolute -right-28 top-[76%] h-[34rem] w-[46rem] rounded-full blur-[120px]"
-          style={{ background: 'radial-gradient(circle, rgba(212, 228, 240, 0.18), transparent 68%)' }}
+          className="ambient-mist-veil absolute -right-28 top-[76%] h-[38rem] w-[50rem] rounded-full [will-change:transform]"
+          style={{ background: 'radial-gradient(circle, rgba(212, 228, 240, 0.14) 0%, rgba(212, 228, 240, 0.04) 42%, transparent 70%)' }}
         />
       </div>
 
       {/* Content floating cleanly over the seamless misty blue sky (clears left circular dock) */}
-      <div className="relative z-10 pl-16 pr-5 sm:pl-24 sm:pr-10 lg:pl-28 lg:pr-14">
+      <div className="relative z-10 px-4 pb-24 sm:px-8 lg:pl-28 lg:pr-14 lg:pb-10">
         {/* Quiet floating intro nestled right inside the parting valley clouds */}
         <div
           id="jharkhand-mural-intro"
@@ -390,14 +654,22 @@ export function HomeScrollShowcase({ onNavigate }: HomeScrollShowcaseProps) {
           </h2>
 
           <p className="max-w-xl text-sm sm:text-base font-light leading-relaxed text-[#e2edf5]/84">
-            Eight iconic places of Jharkhand revealed slowly in traditional Sohrai, Kohvar &amp; Paitkar folk-art forms as the valley clouds part.
+            Sixteen iconic places of Jharkhand revealed slowly in traditional Sohrai, Kohvar &amp; Paitkar folk-art forms as the valley clouds part.
           </p>
 
           <FolkChapterDivider />
         </div>
 
-        {/* Cardless alternating folk-art + cloud-parting place chapters */}
-        <div>
+        {/* Mobile & Tablet (<1024px): swipeable horizontal folk-art slider */}
+        <MobilePlacesSlider
+          items={items}
+          onNavigate={onNavigate}
+          hasStop={hasStop}
+          onToggleSave={toggleStop}
+        />
+
+        {/* Desktop (>=1024px): cardless alternating folk-art + cloud-parting place chapters */}
+        <div className="hidden lg:block">
           {items.map((item, idx) => (
             <div key={item.slug}>
               <FolkShowcaseRow

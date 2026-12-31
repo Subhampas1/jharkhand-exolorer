@@ -25,7 +25,14 @@ interface DestinationsDirectoryPageProps {
 
 type SortOption = 'curated' | 'name' | 'district';
 
-const SPOTLIGHT_SLUGS = ['khandoli-dam', 'hundru-falls', 'parasnath-hill'] as const;
+const SPOTLIGHT_SLUGS = [
+  'khandoli-dam',
+  'hundru-falls',
+  'parasnath-hill',
+  'patratu-valley',
+  'netarhat',
+  'lodh-falls',
+] as const;
 
 const COLLECTION_COVERS: Record<PlaceCollectionGroup, string> = {
   'waterfalls-valleys': 'hundru-falls',
@@ -36,9 +43,16 @@ const COLLECTION_COVERS: Record<PlaceCollectionGroup, string> = {
   'historical-archaeological': 'maluti-temples',
 };
 
-const EDITORIAL_HIGHLIGHT_SLUGS = ['baidyanath-dham', 'netarhat', 'betla-national-park'] as const;
+const EDITORIAL_HIGHLIGHT_SLUGS = [
+  'baidyanath-dham',
+  'netarhat',
+  'betla-national-park',
+  'maluti-temples',
+  'rajrappa-temple',
+  'dassam-falls',
+] as const;
 
-const PREVIEW_LIMIT_PER_GROUP = 6;
+const PREVIEW_LIMIT_PER_GROUP = 12;
 
 function readInitialGroup(): PlaceCollectionGroup | 'all' {
   if (typeof window === 'undefined') return 'all';
@@ -345,7 +359,7 @@ export function DestinationsDirectoryPage({ onNavigate }: DestinationsDirectoryP
             className="pointer-events-none absolute -bottom-16 -right-12 z-[2] h-44 w-[58vw] rounded-full bg-[#2b4c66]/65 blur-[80px] cloud-drift-right"
           />
 
-          <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-10 pl-[4.75rem] pr-6 pb-16 pt-24 sm:pl-24 md:pr-10 2xl:px-10 lg:flex-row lg:items-end lg:justify-between lg:pb-20">
+          <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pb-16 pt-20 sm:px-6 md:px-8 lg:pl-24 lg:pr-10 lg:flex-row lg:items-end lg:justify-between lg:pb-20 lg:pt-24 2xl:px-10">
             <div className="max-w-2xl space-y-5">
               {/* Quiet inline view switcher + catalog counter */}
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
@@ -473,7 +487,7 @@ export function DestinationsDirectoryPage({ onNavigate }: DestinationsDirectoryP
       {/* =================================================================
           02. FLOATING LIQUID-GLASS CAPSULE FILTER TOOLBAR
           ================================================================= */}
-      <div className="sticky top-4 z-30 mx-auto -mt-7 max-w-7xl pl-[4.75rem] pr-4 sm:pl-24 md:pr-10 2xl:px-10">
+      <div className="sticky top-4 z-30 mx-auto -mt-7 max-w-7xl px-4 sm:px-6 md:px-8 lg:pl-24 lg:pr-10 2xl:px-10">
         <div className="flex flex-col gap-3 rounded-3xl border border-white/24 bg-[#1f3b52]/56 px-4 py-3 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_18px_46px_rgba(8,22,36,0.3)] lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:rounded-full lg:px-5 lg:py-2.5">
           {/* Active pill category tabs */}
           <div
@@ -595,7 +609,7 @@ export function DestinationsDirectoryPage({ onNavigate }: DestinationsDirectoryP
       {/* =================================================================
           03. MAIN EDITORIAL BODY
           ================================================================= */}
-      <div className="mx-auto max-w-7xl space-y-24 pl-[4.75rem] pr-6 pt-16 sm:pl-24 md:pr-10 md:pt-20 2xl:px-10">
+      <div className="mx-auto max-w-7xl space-y-20 px-4 pb-28 pt-14 sm:space-y-24 sm:px-6 md:px-8 md:pt-18 lg:pl-24 lg:pr-10 lg:pb-16 lg:pt-20 2xl:px-10">
         {/* Show Curated Highlights & Visual Collection Index only in default unfiltered view */}
         {!isFiltered && featuredTrio.length === 3 && (
           <>

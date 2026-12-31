@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   Check,
+  Clock,
   Copy,
   ExternalLink,
   Plus,
@@ -13,7 +14,6 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { GlassCard } from '../../components/ui/GlassCard';
 import { Button } from '../../components/ui/Button';
 import { EditorialImage } from '../../components/ui/EditorialImage';
 import { useTripPlan, type TripStop } from '../../hooks/useTripPlan';
@@ -23,10 +23,16 @@ import {
 } from '../../lib/geo/haversine';
 import { cn } from '../../lib/utils';
 import { JHARKHAND_DISTRICTS, JHARKHAND_PLACES } from '../home/data/previewContent';
+import {
+  FolkArtTileFrame,
+  FolkChapterDivider,
+  getFolkStyleForIndex,
+} from '../home/components/JharkhandFolkArt';
 import { getPlaceDossier } from '../destinations/placeArchive';
 import { PLACE_COLLECTIONS, type PlaceCollectionGroup } from '../destinations/placeThemes';
 import { getRealPlacePhoto } from '../destinations/realPlacePhotos';
 import { JharkhandRouteMap, type RouteLeg } from './components/JharkhandRouteMap';
+import { estimateRoadKm, formatDriveTime } from './components/jharkhandMapGeo';
 
 interface TripPlannerPageProps {
   onNavigate: (to: string) => void;
@@ -251,40 +257,43 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
   };
 
   return (
-    <section className="relative z-10 mx-auto max-w-7xl pl-[4.75rem] pr-6 py-12 sm:pl-24 md:pr-10 md:py-16 2xl:px-10 space-y-14">
-      {/* Editorial masthead + live distance ribbon */}
-      <header className="flex flex-col gap-6 border-b border-white/10 pb-7 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2.5 max-w-2xl">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-aqua">
-            Interactive Route Atlas
+    <section className="relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-28 sm:px-6 sm:pt-20 md:px-8 lg:pl-24 lg:pr-10 lg:py-16 2xl:px-10 space-y-14">
+      {/* Editorial masthead + clear liquid-glass metrics ribbon */}
+      <header className="flex flex-col gap-6 pb-2 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-3 max-w-2xl">
+          <p className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-aqua">
+            <span className="h-[1px] w-7 bg-aqua/75" aria-hidden="true" />
+            Interactive Topographic Atlas
           </p>
-          <h1 className="font-display text-[clamp(2.3rem,4.4vw,3.6rem)] font-normal leading-[1.04] tracking-[-0.025em] text-warm-white">
+          <h1 className="font-display text-[clamp(2.4rem,4.8vw,3.9rem)] font-normal leading-[1.03] tracking-[-0.025em] text-warm-white">
             Plan Your Jharkhand Route
           </h1>
           <p className="text-sm text-mist leading-relaxed">
-            Tap any glowing place on the map to connect your stops in order and measure each leg and your total distance.
+            Explore the real terrain, hills, rivers, and highways of Jharkhand. Tap any pin to connect your journey and see straight-line km, estimated road distance, and drive time.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <div className="flex items-center gap-6 border-r border-white/10 pr-6">
+        <div className="flex flex-col items-start gap-4 lg:items-end">
+          <div className="flex flex-wrap items-center gap-5 rounded-3xl border border-white/24 bg-white/[0.08] px-6 py-4 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.40),0_16px_44px_rgba(8,22,36,0.26)]">
             <div>
               <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Stops</p>
               <p className="font-display text-2xl text-warm-white tabular-nums leading-tight">
                 {savedPlaces.length}
               </p>
             </div>
+            <span aria-hidden="true" className="h-8 w-px bg-white/16" />
             <div>
-              <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Connections</p>
-              <p className="font-display text-2xl text-warm-white tabular-nums leading-tight">
-                {legs.length}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Total Distance</p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Total Air</p>
               <p className="font-display text-2xl text-aqua tabular-nums leading-tight">
                 {totalDistanceKm.toFixed(1)}
                 <span className="ml-1 font-sans text-xs font-medium text-aqua/80">km</span>
+              </p>
+            </div>
+            <span aria-hidden="true" className="h-8 w-px bg-white/16" />
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Est. Drive</p>
+              <p className="font-display text-2xl text-warm-white tabular-nums leading-tight">
+                {legs.length > 0 ? formatDriveTime(totalDistanceKm) : '—'}
               </p>
             </div>
           </div>
@@ -319,7 +328,7 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
         </div>
       </header>
 
-      {/* Big Interactive Jharkhand Map */}
+      {/* Realistic Interactive MapLibre GL Jharkhand Map */}
       <JharkhandRouteMap
         allPlaces={JHARKHAND_PLACES}
         selectedPlaces={selectedPlaceRecords}
@@ -331,6 +340,8 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
         }}
         onOpenPlace={(slug) => onNavigate(`/destinations/${slug}`)}
       />
+
+      <FolkChapterDivider />
 
       {/* Connected Route Timeline & Leg-by-Leg Distance Breakdown */}
       <section className="space-y-6" aria-labelledby="route-connections-heading">
@@ -374,37 +385,59 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
               </p>
             </div>
 
-            {/* One-click starter routes */}
-            <div className="space-y-3">
-              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-                Or try a ready-made circuit
+            {/* One-click starter circuits styled with clear glass & folk-art accent */}
+            <div className="space-y-4">
+              <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-aqua">
+                <span className="h-[1px] w-5 bg-aqua/75" aria-hidden="true" />
+                Ready-Made Jharkhand Circuits
               </p>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {STARTER_ROUTES.map((route) => {
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {STARTER_ROUTES.map((route, idx) => {
                   const km = computeStarterDistance(route.slugs);
+                  const coverPlace = placeBySlug.get(route.slugs[0]);
                   return (
                     <button
                       key={route.id}
                       type="button"
                       onClick={() => handleLoadStarter(route)}
-                      className="group flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition-all hover:border-aqua/45 hover:bg-white/[0.06] cursor-pointer"
+                      className="group flex flex-col justify-between gap-4 overflow-hidden rounded-[1.85rem] border border-white/24 bg-white/[0.07] p-4 text-left backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.36),0_16px_42px_rgba(8,22,36,0.24)] transition-all duration-300 hover:border-aqua/60 hover:bg-white/[0.11] cursor-pointer"
                     >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-aqua tabular-nums">
-                            {route.slugs.length} stops · {km.toFixed(1)} km
-                          </span>
-                          <ArrowRight
-                            className="h-4 w-4 text-mist transition-transform group-hover:translate-x-1 group-hover:text-aqua"
-                            aria-hidden="true"
-                          />
+                      <div className="space-y-3.5">
+                        {coverPlace && (
+                          <FolkArtTileFrame
+                            style={getFolkStyleForIndex(idx)}
+                            aspectClass="aspect-[16/9]"
+                          >
+                            <EditorialImage
+                              src={getRealPlacePhoto(coverPlace.slug, coverPlace.imageSrc)}
+                              fallbackSrc={coverPlace.imageSrc}
+                              alt={coverPlace.imageAlt}
+                              fallbackLabel={route.title}
+                              className="h-full w-full transition-transform duration-700 group-hover:scale-[1.06]"
+                            />
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-0 bg-gradient-to-t from-[#162f44]/72 via-transparent to-transparent"
+                            />
+                          </FolkArtTileFrame>
+                        )}
+                        <div className="space-y-1.5 px-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-aqua tabular-nums">
+                              {route.slugs.length} stops · {km.toFixed(0)} km · ~{formatDriveTime(km)}
+                            </span>
+                            <ArrowRight
+                              className="h-4 w-4 text-mist transition-transform group-hover:translate-x-1 group-hover:text-aqua"
+                              aria-hidden="true"
+                            />
+                          </div>
+                          <p className="font-display text-xl text-warm-white group-hover:text-aqua transition-colors">
+                            {route.title}
+                          </p>
+                          <p className="text-xs text-mist leading-relaxed">{route.subtitle}</p>
                         </div>
-                        <p className="font-display text-xl text-warm-white group-hover:text-aqua transition-colors">
-                          {route.title}
-                        </p>
-                        <p className="text-xs text-mist leading-relaxed">{route.subtitle}</p>
                       </div>
-                      <p className="border-t border-white/8 pt-3 text-[11px] text-muted truncate">
+                      <p className="border-t border-white/12 px-1 pt-3 text-[11px] text-muted truncate">
                         {route.slugs
                           .map((slug) => placeBySlug.get(slug)?.name)
                           .filter(Boolean)
@@ -425,24 +458,29 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
 
                 return (
                   <li key={item.slug}>
-                    {/* Stop row */}
-                    <GlassCard className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+                    {/* Stop row with Sohrai/Kohvar/Paitkar painted photo aperture & clear glass */}
+                    <div className="flex flex-col gap-4 rounded-3xl border border-white/24 bg-white/[0.08] p-4 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_14px_38px_rgba(8,22,36,0.22)] sm:flex-row sm:items-center">
                       <div className="flex items-center gap-3.5 shrink-0">
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-aqua/55 bg-aqua/15 font-mono text-sm font-bold text-aqua tabular-nums">
+                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-aqua/65 bg-aqua/18 font-mono text-sm font-bold text-aqua tabular-nums">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <button
                           type="button"
                           onClick={() => onNavigate(`/destinations/${item.slug}`)}
-                          className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-bg-primary cursor-pointer"
+                          className="w-28 shrink-0 cursor-pointer"
                         >
-                          <EditorialImage
-                            src={getRealPlacePhoto(item.place.slug, item.place.imageSrc)}
-                            fallbackSrc={item.place.imageSrc}
-                            alt={item.place.imageAlt}
-                            fallbackLabel={item.place.name}
-                            className="h-full w-full"
-                          />
+                          <FolkArtTileFrame
+                            style={getFolkStyleForIndex(idx)}
+                            aspectClass="aspect-[4/3]"
+                          >
+                            <EditorialImage
+                              src={getRealPlacePhoto(item.place.slug, item.place.imageSrc)}
+                              fallbackSrc={item.place.imageSrc}
+                              alt={item.place.imageAlt}
+                              fallbackLabel={item.place.name}
+                              className="h-full w-full"
+                            />
+                          </FolkArtTileFrame>
                         </button>
                       </div>
 
@@ -466,7 +504,7 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
                           onChange={(e) => updateNote(item.slug, e.target.value)}
                           placeholder="Add visit time or note…"
                           aria-label={`Note for ${item.place.name}`}
-                          className="w-full max-w-xl rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs text-warm-white placeholder:text-muted/65 focus:border-aqua/55 focus:outline-none"
+                          className="w-full max-w-xl rounded-full border border-white/18 bg-white/[0.08] px-4 py-1.5 text-xs text-warm-white placeholder:text-muted/70 focus:border-aqua/65 focus:outline-none"
                         />
                       </div>
 
@@ -476,7 +514,7 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
                           onClick={() => moveStop(idx, -1)}
                           disabled={idx === 0}
                           aria-label={`Move ${item.place.name} up`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/5 text-warm-white hover:bg-white/12 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/18 bg-white/8 text-warm-white hover:bg-white/16 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                         >
                           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -485,7 +523,7 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
                           onClick={() => moveStop(idx, 1)}
                           disabled={idx === savedPlaces.length - 1}
                           aria-label={`Move ${item.place.name} down`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/5 text-warm-white hover:bg-white/12 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/18 bg-white/8 text-warm-white hover:bg-white/16 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                         >
                           <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -493,44 +531,48 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
                           type="button"
                           onClick={() => removeStop(item.slug)}
                           aria-label={`Remove ${item.place.name}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/5 text-muted hover:bg-error/20 hover:text-error cursor-pointer"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/18 bg-white/8 text-muted hover:bg-error/20 hover:text-error cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
-                    </GlassCard>
+                    </div>
 
-                    {/* Leg distance connector between Stop i and Stop i + 1 */}
+                    {/* Leg distance & estimated drive time connector */}
                     {leg && osmUrl && (
                       <div className="flex flex-wrap items-center gap-3 pl-5 sm:pl-9 py-2.5">
                         <div className="flex flex-col items-center">
                           <span className="h-7 w-[1.5px] bg-gradient-to-b from-aqua/70 via-aqua to-aqua/70" aria-hidden="true" />
                         </div>
 
-                        <div className="flex flex-1 flex-wrap items-center justify-between gap-3 rounded-full border border-aqua/25 bg-aqua/[0.06] px-4 py-2">
+                        <div className="flex flex-1 flex-wrap items-center justify-between gap-3 rounded-full border border-aqua/32 bg-white/[0.06] px-4 py-2 backdrop-blur-xl">
                           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                               Leg {String(idx + 1).padStart(2, '0')}
                             </span>
-                            <span className="text-warm-white/90 font-medium">{leg.from.name}</span>
+                            <span className="text-warm-white/92 font-medium">{leg.from.name}</span>
                             <ArrowRight className="h-3 w-3 text-aqua shrink-0" aria-hidden="true" />
-                            <span className="text-warm-white/90 font-medium">{leg.to.name}</span>
+                            <span className="text-warm-white/92 font-medium">{leg.to.name}</span>
                           </div>
 
-                          <div className="flex items-center gap-4">
+                          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                             <span className="font-mono text-sm font-semibold text-aqua tabular-nums">
                               {formatDistance(leg.distanceKm)}
                               <span className="ml-1.5 font-sans text-[10px] font-normal text-muted">
-                                straight-line
+                                air · ~{Math.round(estimateRoadKm(leg.distanceKm))} km road
                               </span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[11px] text-mist tabular-nums">
+                              <Clock className="h-3 w-3 text-aqua/80" aria-hidden="true" />
+                              {formatDriveTime(leg.distanceKm)}
                             </span>
                             <a
                               href={osmUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-mist hover:text-aqua transition-colors whitespace-nowrap"
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-aqua hover:text-warm-white transition-colors whitespace-nowrap"
                             >
-                              Road route
+                              Directions
                               <ExternalLink className="h-3 w-3" aria-hidden="true" />
                             </a>
                           </div>
@@ -605,8 +647,10 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
         )}
       </section>
 
+      <FolkChapterDivider />
+
       {/* Add More Places Picker (sorted by proximity to last connected stop when a route exists) */}
-      <section className="space-y-6 border-t border-white/10 pt-10" aria-labelledby="add-stops-heading">
+      <section className="space-y-6 pt-2" aria-labelledby="add-stops-heading">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1">
             <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-aqua">
@@ -639,13 +683,13 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
               aria-label="Filter places by district"
               value={addDistrict}
               onChange={(e) => setAddDistrict(e.target.value)}
-              className="rounded-full border border-white/12 bg-bg-secondary px-3 py-1.5 text-xs text-warm-white focus:border-aqua/60 focus:outline-none"
+              className="rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1.5 text-xs text-warm-white backdrop-blur-xl focus:border-aqua/65 focus:outline-none cursor-pointer"
             >
-              <option value="all">All districts</option>
+              <option value="all" className="bg-[#1f3b52] text-warm-white">All districts</option>
               {[...JHARKHAND_DISTRICTS]
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((d) => (
-                  <option key={d.id} value={d.id}>
+                  <option key={d.id} value={d.id} className="bg-[#1f3b52] text-warm-white">
                     {d.name}
                   </option>
                 ))}
@@ -689,32 +733,36 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {availablePlaces.slice(0, 12).map(({ place, distanceFromLastKm }) => (
-            <GlassCard
+          {availablePlaces.slice(0, 12).map(({ place, distanceFromLastKm }, idx) => (
+            <div
               key={place.slug}
-              variant="subtle"
-              className="flex items-center justify-between gap-3 rounded-2xl p-3 transition-colors hover:border-aqua/30"
+              className="flex items-center justify-between gap-3 rounded-3xl border border-white/22 bg-white/[0.07] p-3 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.30),0_10px_28px_rgba(8,22,36,0.18)] transition-all hover:border-aqua/48 hover:bg-white/[0.11]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => onNavigate(`/destinations/${place.slug}`)}
-                  className="h-13 w-14 shrink-0 overflow-hidden rounded-xl bg-bg-primary cursor-pointer"
+                  className="w-16 shrink-0 cursor-pointer"
                 >
-                  <EditorialImage
-                    src={getRealPlacePhoto(place.slug, place.imageSrc)}
-                    fallbackSrc={place.imageSrc}
-                    alt={place.imageAlt}
-                    fallbackLabel={place.name}
-                    className="h-full w-full"
-                  />
+                  <FolkArtTileFrame
+                    style={getFolkStyleForIndex(idx)}
+                    aspectClass="aspect-[4/3]"
+                  >
+                    <EditorialImage
+                      src={getRealPlacePhoto(place.slug, place.imageSrc)}
+                      fallbackSrc={place.imageSrc}
+                      alt={place.imageAlt}
+                      fallbackLabel={place.name}
+                      className="h-full w-full"
+                    />
+                  </FolkArtTileFrame>
                 </button>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-warm-white">{place.name}</p>
                   <p className="truncate text-[11px] text-mist">{place.districtName}</p>
                   {distanceFromLastKm !== null && (
-                    <p className="font-mono text-[10px] text-aqua/90 tabular-nums">
-                      +{formatDistance(distanceFromLastKm)} from last stop
+                    <p className="font-mono text-[10px] text-aqua/92 tabular-nums">
+                      +{formatDistance(distanceFromLastKm)} · ~{formatDriveTime(distanceFromLastKm)}
                     </p>
                   )}
                 </div>
@@ -726,11 +774,11 @@ export function TripPlannerPage({ onNavigate }: TripPlannerPageProps) {
                   setOptimizedNote(null);
                 }}
                 aria-label={`Connect ${place.name} to route`}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-aqua/35 bg-aqua/15 text-aqua hover:bg-aqua hover:text-[#0c1419] transition-all cursor-pointer"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-aqua/45 bg-aqua/18 text-aqua hover:bg-aqua hover:text-[#142838] transition-all cursor-pointer"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
-            </GlassCard>
+            </div>
           ))}
         </div>
 

@@ -208,7 +208,7 @@ export function DestinationDetailPage({ slug, onNavigate }: DestinationDetailPag
         <PlaceThemeBackdrop themeId={dossier.theme} />
 
         {/* Subtle editorial breadcrumb bar at top of hero */}
-        <div className="relative z-10 mx-auto mb-auto flex w-full max-w-7xl items-center justify-between pl-[4.75rem] pr-6 pt-8 sm:pl-24 md:pr-10 md:pt-10 2xl:px-10">
+        <div className="relative z-10 mx-auto mb-auto flex w-full max-w-7xl items-center justify-between px-4 pt-16 sm:px-6 md:px-8 lg:pl-24 lg:pr-10 lg:pt-10 2xl:px-10">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-xs text-warm-white/75"
@@ -247,7 +247,7 @@ export function DestinationDetailPage({ slug, onNavigate }: DestinationDetailPag
         </div>
 
         {/* Bottom Hero Title Composition */}
-        <div className="relative z-10 mx-auto w-full max-w-7xl pl-[4.75rem] pr-6 pb-10 pt-24 sm:pl-24 md:pr-10 md:pb-14 2xl:px-10">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-10 pt-20 sm:px-6 md:px-8 md:pb-14 lg:pl-24 lg:pr-10 lg:pt-24 2xl:px-10">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <p
@@ -354,7 +354,7 @@ export function DestinationDetailPage({ slug, onNavigate }: DestinationDetailPag
           02. FRAMELESS ACCESSION FACTS RIBBON
           ================================================================= */}
       <section aria-label="Quick facts" className="border-y border-white/18 bg-white/[0.06] backdrop-blur-2xl">
-        <div className="mx-auto max-w-7xl pl-[4.75rem] pr-6 py-7 sm:pl-24 md:pr-10 2xl:px-10">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8 md:py-7 lg:pl-24 lg:pr-10 2xl:px-10">
           <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-white/10">
             {displayFacts.map((row, idx) => (
               <div
@@ -371,7 +371,7 @@ export function DestinationDetailPage({ slug, onNavigate }: DestinationDetailPag
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-24 pl-[4.75rem] pr-6 pt-16 sm:pl-24 md:pr-10 md:pt-20 2xl:px-10">
+      <div className="mx-auto max-w-7xl space-y-20 px-4 pb-28 pt-14 sm:space-y-24 sm:px-6 md:px-8 md:pt-18 lg:pl-24 lg:pr-10 lg:pb-16 lg:pt-20 2xl:px-10">
         {/* =================================================================
             03. ASYMMETRIC MAGAZINE READING CANVAS
             ================================================================= */}

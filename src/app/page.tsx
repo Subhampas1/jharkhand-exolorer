@@ -76,11 +76,14 @@ export function HomePage() {
     <div className="relative flex min-h-screen flex-col text-warm-white">
       {/* Continuous drifting blue-mist cloud sea & warm dawn glow across all inner pages */}
       {!isHome && (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <div className="ambient-dawn-glow absolute -left-36 top-[6%] h-[42rem] w-[44rem] rounded-full bg-[radial-gradient(circle,rgba(242,210,162,0.20),transparent_68%)] blur-[110px]" />
-          <div className="ambient-ridge-mist absolute -right-32 top-[22%] h-[44rem] w-[46rem] rounded-full bg-[radial-gradient(circle,rgba(192,222,244,0.22),transparent_68%)] blur-[115px]" />
-          <div className="ambient-mist-veil absolute inset-x-[-10%] bottom-[-8%] h-[28rem] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(226,238,248,0.18),transparent_70%)] blur-[100px]" />
-          <div className="ambient-mist-veil absolute left-[18%] top-[52%] h-[32rem] w-[48rem] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(154,194,220,0.18),transparent_72%)] blur-[120px]" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden [contain:strict] [transform:translateZ(0)]"
+        >
+          <div className="ambient-dawn-glow absolute -left-36 top-[4%] h-[46rem] w-[48rem] rounded-full bg-[radial-gradient(circle,rgba(242,210,162,0.18)_0%,rgba(242,210,162,0.06)_38%,transparent_68%)] [will-change:transform]" />
+          <div className="ambient-ridge-mist absolute -right-32 top-[18%] h-[48rem] w-[50rem] rounded-full bg-[radial-gradient(circle,rgba(192,222,244,0.20)_0%,rgba(192,222,244,0.07)_40%,transparent_70%)] [will-change:transform]" />
+          <div className="ambient-mist-veil absolute inset-x-[-10%] bottom-[-8%] h-[34rem] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(226,238,248,0.16)_0%,transparent_70%)] [will-change:transform]" />
+          <div className="ambient-mist-veil absolute left-[18%] top-[48%] h-[36rem] w-[52rem] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(154,194,220,0.16)_0%,transparent_72%)] [will-change:transform]" />
         </div>
       )}
 

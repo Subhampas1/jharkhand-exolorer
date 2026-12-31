@@ -185,11 +185,11 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Search cities, districts, and places in Jharkhand"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#030a0a]/68 px-4 pt-20 backdrop-blur-md sm:pt-24"
+      className="apple-backdrop-fade fixed inset-0 z-50 flex items-start justify-center bg-[#0d1f30]/44 px-4 pt-20 backdrop-blur-md sm:pt-24"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-3xl liquid-glass-strong"
+        className="apple-modal-spring w-full max-w-2xl overflow-hidden rounded-[30px] border border-white/28 bg-[linear-gradient(145deg,rgba(255,255,255,0.14)_0%,rgba(22,48,70,0.52)_55%,rgba(18,40,58,0.68)_100%)] text-white backdrop-blur-[32px] backdrop-saturate-[185%] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.55),inset_0_-1px_0_rgba(240,207,160,0.22),0_30px_80px_rgba(8,22,36,0.48)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-white/12 px-5 py-4">
