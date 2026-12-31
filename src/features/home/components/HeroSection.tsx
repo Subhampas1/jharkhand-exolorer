@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   PARASNATH_HERO_PHOTO,
   getCloudMood,
@@ -110,8 +110,49 @@ export function HeroSection({ moodId }: HeroSectionProps) {
   const mood = getCloudMood(moodId);
   const [localeIndex, setLocaleIndex] = useState(0);
   const [visible, setVisible] = useState(true);
+  const [photoReady, setPhotoReady] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // Sync hero photo, clouds, and title together once the hero image is loaded & decoded
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    let cancelled = false;
+
+    const markReady = () => {
+      if (!cancelled) setPhotoReady(true);
+    };
+
+    if (img.complete && img.naturalWidth > 0) {
+      if (typeof img.decode === 'function') {
+        img.decode().then(markReady, markReady);
+      } else {
+        markReady();
+      }
+    }
+
+    // Safety fallback so a slow/blocked image never leaves the hero hidden indefinitely
+    const fallbackTimer = window.setTimeout(markReady, 4500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallbackTimer);
+    };
+  }, []);
+
+  const handleHeroImageLoad = () => {
+    const img = imgRef.current;
+    if (img && typeof img.decode === 'function') {
+      img.decode().then(
+        () => setPhotoReady(true),
+        () => setPhotoReady(true),
+      );
+    } else {
+      setPhotoReady(true);
+    }
+  };
 
   useEffect(() => {
+    if (!photoReady) return;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -130,7 +171,7 @@ export function HeroSection({ moodId }: HeroSectionProps) {
       window.clearInterval(interval);
       window.clearTimeout(swapTimer);
     };
-  }, []);
+  }, [photoReady]);
 
   const current = LOCALES[localeIndex];
 
@@ -138,7 +179,7 @@ export function HeroSection({ moodId }: HeroSectionProps) {
     <section
       id="home"
       aria-label="Parasnath Hill aerial cloud view"
-      className="relative isolate flex h-screen min-h-[680px] w-full flex-col justify-end overflow-hidden bg-[#091013]"
+      className="relative isolate flex h-screen min-h-[680px] w-full flex-col justify-end overflow-hidden bg-[linear-gradient(180deg,#2d4e68_0%,#244259_55%,#1f3b52_100%)]"
     >
       {/* Inline SVG vapor displacement filter giving lettering organic cloud-formed edges & halo */}
       <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">
@@ -195,18 +236,29 @@ export function HeroSection({ moodId }: HeroSectionProps) {
 
       {/* Layer 0: Base stationary high-res 1672x941 Parasnath Hill sunrise photo */}
       <img
+        ref={imgRef}
         src={PARASNATH_HERO_PHOTO}
         alt="Golden sunrise aerial view of Parasnath Hill (Sammed Shikharji) with the white marble temple spire, winding stone stairway, glowing sun on the left, and flowing valley mist"
         loading="eager"
-        decoding="async"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center select-none"
+        decoding="sync"
+        fetchPriority="high"
+        onLoad={handleHeroImageLoad}
+        onError={() => setPhotoReady(true)}
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center select-none transition-all duration-700 ease-out"
+        style={{
+          opacity: photoReady ? 1 : 0,
+          transform: photoReady ? 'scale(1)' : 'scale(1.025)',
+        }}
       />
 
       {/* Layer 1: Subtle lighting mode tint (Natural Dawn keeps the photo 100% pure) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] transition-colors duration-500"
-        style={{ backgroundColor: mood.photoOverlayCss }}
+        className="pointer-events-none absolute inset-0 z-[1] transition-all duration-700"
+        style={{
+          backgroundColor: mood.photoOverlayCss,
+          opacity: photoReady ? 1 : 0,
+        }}
       />
 
       {/* Layer 2: Cloud-sculpted Parasnath title + tagline floating just above the temple spire */}
@@ -214,8 +266,8 @@ export function HeroSection({ moodId }: HeroSectionProps) {
         aria-hidden="false"
         className="pointer-events-none absolute inset-x-0 bottom-[71.2%] sm:bottom-[71.8%] md:bottom-[72.2%] z-[3] flex flex-col items-center px-4 text-center select-none transition-opacity ease-in-out"
         style={{
-          opacity: visible ? 1 : 0,
-          transitionDuration: '1100ms',
+          opacity: photoReady && visible ? 1 : 0,
+          transitionDuration: photoReady ? '900ms' : '700ms',
         }}
       >
         <p
@@ -275,7 +327,10 @@ export function HeroSection({ moodId }: HeroSectionProps) {
       </div>
 
       {/* Layer 3: Slow breathing 3D volumetric clouds drifting across valleys and temple */}
-      <div className="pointer-events-none absolute inset-0 z-[2]">
+      <div
+        className="pointer-events-none absolute inset-0 z-[2] transition-opacity duration-700 ease-out"
+        style={{ opacity: photoReady ? 1 : 0 }}
+      >
         <Suspense fallback={null}>
           <ParasnathCloudCanvas moodId={moodId} />
         </Suspense>
