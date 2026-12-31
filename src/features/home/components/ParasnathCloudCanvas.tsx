@@ -144,12 +144,12 @@ const CLOUD_FRAGMENT = `
 
   float cloudShape(vec2 p, float t) {
     vec2 warp = vec2(
-      fbm(p * 0.78 + vec2(t * 0.012, t * 0.018)),
-      fbm(p * 0.78 + vec2(5.2 - t * 0.010, 1.3 - t * 0.015))
+      fbm(p * 0.80 + vec2(t * 0.042, t * 0.028)),
+      fbm(p * 0.80 + vec2(5.2 - t * 0.032, 1.3 - t * 0.024))
     );
-    float base = fbm(p + warp * 0.92);
-    float detail = fbm(p * 2.05 - warp * 0.55 + vec2(t * 0.014, -t * 0.009));
-    return clamp(base * 0.76 + detail * 0.24, 0.0, 1.0);
+    float base = fbm(p + warp * 1.02);
+    float detail = fbm(p * 2.10 - warp * 0.58 + vec2(t * 0.048, -t * 0.022));
+    return clamp(base * 0.74 + detail * 0.28, 0.0, 1.0);
   }
 
   float hgPhase(float cosTheta, float g) {
@@ -239,26 +239,30 @@ const CLOUD_FRAGMENT = `
 
     if (mask < 0.008) discard;
 
-    // Calm parallax wind drift — far ridge layer drifts slower than foreground valley wisps
-    float gentleGust = 0.018 * sin(uTime * 0.19 + uLayerDepth * 2.1);
+    // Clearly visible parallax mountain breeze — far ridge drifts slower than foreground wisps
+    float gentleGust = 0.03 * sin(uTime * 0.42 + uLayerDepth * 2.1);
     vec2 p = vec2(
-      puv.x * mix(3.2, 4.9, uLayerDepth),
-      puv.y * mix(4.0, 5.8, uLayerDepth)
+      puv.x * mix(3.4, 5.2, uLayerDepth),
+      puv.y * mix(4.1, 6.0, uLayerDepth)
     );
-    p.x -= uTime * mix(0.048, 0.095, uLayerDepth) + gentleGust;
-    p.y += uTime * mix(0.005, 0.012, uLayerDepth) * mix(-0.2, 0.38, smoothstep(0.2, 0.8, puv.x));
-    p.y += 0.014 * sin(puv.x * 4.5 + uTime * 0.11);
+    p.x -= uTime * mix(0.115, 0.215, uLayerDepth) + gentleGust;
+    p.y += uTime * mix(0.012, 0.024, uLayerDepth) * mix(-0.18, 0.42, smoothstep(0.2, 0.8, puv.x));
+    p.y += 0.022 * sin(puv.x * 4.2 - uTime * 0.28);
 
     float n = cloudShape(p, uTime);
 
-    // Natural breathing low-to-medium cloud density with airy clear pockets between banks
-    float threshold = mix(0.62, 0.30, clamp(uDensity, 0.0, 1.15) / 1.15);
-    float opticalDepth = smoothstep(threshold, threshold + 0.34, n) * mask;
-    opticalDepth *= mix(0.95, 0.65, uLayerDepth) * mix(0.58, 0.96, uCycle);
+    // Traveling density wave moving left-to-right so clouds visibly thicken from low -> medium as they glide
+    float travelFront = 0.5 + 0.5 * sin(puv.x * 3.8 - uTime * 0.52 + uLayerDepth * 1.4);
+    float localDensityFactor = mix(uCycle, travelFront, 0.58);
 
-    float extGain = mix(0.62, 1.08, uCycle);
-    float alpha = 1.0 - exp(-opticalDepth * mix(extGain, extGain * 0.56, uLayerDepth));
-    float maxAlpha = mix(mix(0.24, 0.48, uCycle), mix(0.14, 0.30, uCycle), uLayerDepth);
+    // Distinct rolling cloud banks with airy gaps so movement stays unmistakable
+    float threshold = mix(0.60, 0.24, clamp(mix(0.32, 0.92, localDensityFactor) * (uDensity / 0.72), 0.0, 1.15) / 1.15);
+    float opticalDepth = smoothstep(threshold, threshold + 0.27, n) * mask;
+    opticalDepth *= mix(1.0, 0.72, uLayerDepth) * mix(0.54, 1.12, localDensityFactor);
+
+    float extGain = mix(0.68, 1.32, localDensityFactor);
+    float alpha = 1.0 - exp(-opticalDepth * mix(extGain, extGain * 0.62, uLayerDepth));
+    float maxAlpha = mix(mix(0.24, 0.58, localDensityFactor), mix(0.16, 0.38, localDensityFactor), uLayerDepth);
     alpha = clamp(alpha, 0.0, maxAlpha);
     if (alpha < 0.008) discard;
 
@@ -409,7 +413,7 @@ export default function ParasnathCloudCanvas({ moodId }: ParasnathCloudCanvasPro
     layerConfigs.forEach((cfg, idx) => {
       const uniforms: Record<string, THREE.IUniform> = {
         uTime: { value: idx * 14.3 },
-        uDensity: { value: 0.52 },
+        uDensity: { value: 0.72 },
         uCycle: { value: 0.0 },
         uLightColor: { value: new THREE.Color(initialMood.cloudLight) },
         uShadowColor: { value: new THREE.Color(initialMood.cloudShadow) },
@@ -544,7 +548,7 @@ export default function ParasnathCloudCanvas({ moodId }: ParasnathCloudCanvasPro
     let lastTime = performance.now();
     let elapsed = 0;
     let cycleClock = 0;
-    const CYCLE_SECONDS = 68; // Slow, unhurried Low -> Medium -> Low breathing loop
+    const CYCLE_SECONDS = 36; // Serene, clearly visible Low -> Medium -> Low evolution
     const reducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -584,10 +588,10 @@ export default function ParasnathCloudCanvas({ moodId }: ParasnathCloudCanvasPro
         cycleClock += dt;
       }
 
-      // Calm cosine breathing: 0 = Low airy wisps, 1.0 = Soft medium valley mist (never heavy fog)
+      // Visible breathing cycle: 0 = Low airy wisps, 1.0 = Soft medium valley clouds
       const cycle = 0.5 - 0.5 * Math.cos((cycleClock / CYCLE_SECONDS) * Math.PI * 2);
-      const dynamicDensity = THREE.MathUtils.lerp(0.38, 0.78, cycle);
-      const billowScale = THREE.MathUtils.lerp(0.44, 0.80, cycle);
+      const dynamicDensity = THREE.MathUtils.lerp(0.46, 0.90, cycle);
+      const billowScale = THREE.MathUtils.lerp(0.58, 1.12, cycle);
 
       cloudUniformSets.forEach((u, idx) => {
         u.uTime.value = elapsed + idx * 14.3;
@@ -595,19 +599,29 @@ export default function ParasnathCloudCanvas({ moodId }: ParasnathCloudCanvasPro
         u.uCycle.value = cycle;
       });
 
-      // Continuous one-way mountain wind drift with gentle thermal bob & smooth edge fade
+      // Continuous one-way left-to-right drift where puffs visibly build from low -> medium across the valley
       for (const b of billows) {
-        const span = Math.max(2.2, b.anchor.driftAmpX * 2.6);
-        const speedNorm = (b.anchor.speed * 0.055) / (span / 2.6);
+        const span = Math.max(2.6, b.anchor.driftAmpX * 3.1);
+        const speedNorm = (b.anchor.speed * 0.24) / (span / 2.6);
         const u = ((elapsed * speedNorm + b.phase / (Math.PI * 2)) % 1 + 1) % 1;
-        // Soft bell fade at spawn/exit edges so puffs never snap or reverse direction
-        const edgeFade = Math.pow(Math.sin(u * Math.PI), 0.72);
+        // Soft asymmetric swell: airy wisps enter low, thicken to medium mid-flight, gently dissolve at exit
+        const edgeFade = Math.pow(Math.sin(u * Math.PI), 0.78);
+        const travelBuild = 0.58 + 0.62 * Math.sin(u * Math.PI);
         const thermalLift =
-          Math.sin(elapsed * b.anchor.speed * 0.34 + b.phase) * b.anchor.driftAmpY * 0.75 +
-          Math.cos(elapsed * b.anchor.speed * 0.19 + b.phase * 1.7) * 0.025;
+          Math.sin(elapsed * b.anchor.speed * 0.85 + b.phase) * b.anchor.driftAmpY * 0.95 +
+          Math.cos(elapsed * b.anchor.speed * 0.42 + b.phase * 1.7) * 0.04;
         b.sprite.position.x = b.baseX + (u - 0.5) * span;
         b.sprite.position.y = b.baseY + thermalLift;
-        b.sprite.material.opacity = Math.min(0.30, b.anchor.baseOpacity * billowScale * edgeFade);
+        const sizePulse = 0.9 + 0.22 * travelBuild * (0.7 + 0.3 * cycle);
+        b.sprite.scale.set(
+          b.anchor.width * sizePulse,
+          b.anchor.width * b.anchor.heightRatio * sizePulse,
+          1
+        );
+        b.sprite.material.opacity = Math.min(
+          0.42,
+          b.anchor.baseOpacity * billowScale * edgeFade * travelBuild
+        );
       }
 
       renderer.render(scene, camera);

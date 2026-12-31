@@ -54,6 +54,6 @@ export const PARASNATH_PHOTO_ASPECT = 1672 / 941;
 /** Glowing golden sunrise disk on the far upper-left horizon of the photo */
 export const PARASNATH_SUN_UV: [number, number] = [0.036, 0.835];
 
-/** Low-to-medium clouds drifting calmly at a natural mountain pace */
-export const PARASNATH_FIXED_CLOUD_DENSITY = 0.62;
-export const PARASNATH_FIXED_WIND_SPEED = 0.36;
+/** Low-to-medium clouds drifting naturally with clearly visible mountain breeze */
+export const PARASNATH_FIXED_CLOUD_DENSITY = 0.72;
+export const PARASNATH_FIXED_WIND_SPEED = 0.62;
