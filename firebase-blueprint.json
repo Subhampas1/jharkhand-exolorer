@@ -1,0 +1,620 @@
+{
+  "entities": {
+    "AdminAllowlistEntry": {
+      "title": "AdminAllowlistEntry",
+      "description": "Server/console-managed UID allowlist entry granting administrator access to official content collections.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID authorized as administrator."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional owner note describing why access was granted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII isolated strictly to the owning user or administrator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email"
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "District": {
+      "title": "District",
+      "description": "Administrative district of Jharkhand (pilot scope: Ranchi, Deoghar, East Singhbhum; expandable to all 24 districts).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "division": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "shortDescription": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "centerLatitude": {
+          "type": "number",
+          "description": "WGS84 latitude between -90 and 90."
+        },
+        "centerLongitude": {
+          "type": "number",
+          "description": "WGS84 longitude between -180 and 180."
+        },
+        "boundaryGeoJSON": {
+          "type": "string",
+          "maxLength": 500000,
+          "description": "Optional GeoJSON boundary asset path or reference string (never invent coordinates)."
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "destinationCount": {
+          "type": "number"
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": ["draft", "published", "archived"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["unverified", "pending_review", "verified", "deprecated"]
+        },
+        "sourceReferences": {
+          "type": "array",
+          "description": "Bounded list (max 20) of dataSource document IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "division",
+        "shortDescription",
+        "description",
+        "destinationCount",
+        "publicationStatus",
+        "verificationStatus",
+        "sourceReferences",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Destination": {
+      "title": "Destination",
+      "description": "Verified tourist destination record anchored at real-world coordinates in Jharkhand.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "districtId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "waterfall",
+            "temple",
+            "heritage",
+            "monument",
+            "lake",
+            "park",
+            "wildlife",
+            "hill_station",
+            "viewpoint",
+            "other"
+          ]
+        },
+        "shortDescription": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "gallery": {
+          "type": "array",
+          "description": "Bounded list (max 20) of verified media URLs."
+        },
+        "bestVisitingSeason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "openingHours": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "entryFee": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "estimatedVisitDuration": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "accessibilityInformation": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "visitorGuidelines": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "modelUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "modelStatus": {
+          "type": "string",
+          "enum": ["none", "coming_soon", "draft", "available"]
+        },
+        "publicationStatus": {
+          "type": "string",
+          "enum": ["draft", "published", "archived"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["unverified", "pending_review", "verified", "deprecated"]
+        },
+        "sourceReferences": {
+          "type": "array",
+          "description": "Bounded list (max 20) of dataSource IDs."
+        },
+        "lastVerifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "districtId",
+        "category",
+        "shortDescription",
+        "description",
+        "latitude",
+        "longitude",
+        "modelStatus",
+        "publicationStatus",
+        "verificationStatus",
+        "sourceReferences",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Facility": {
+      "title": "Facility",
+      "description": "Nearby visitor infrastructure anchored at verified WGS84 coordinates.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "hospital",
+            "hotel",
+            "railway_station",
+            "airport",
+            "bus_station",
+            "atm",
+            "petrol_pump",
+            "restaurant",
+            "parking",
+            "police_station"
+          ]
+        },
+        "districtId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "openingHours": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["unverified", "pending_review", "verified", "deprecated"]
+        },
+        "sourceReferences": {
+          "type": "array",
+          "description": "Bounded list (max 20) of dataSource IDs."
+        },
+        "lastVerifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "isActive": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "districtId",
+        "latitude",
+        "longitude",
+        "verificationStatus",
+        "sourceReferences",
+        "isActive"
+      ]
+    },
+    "DataSource": {
+      "title": "DataSource",
+      "description": "Source provenance, licensing, and attribution catalog.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": [
+            "government_portal",
+            "openstreetmap",
+            "district_administration",
+            "licensed_media",
+            "licensed_3d_asset",
+            "field_survey",
+            "other"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "attribution": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "usageNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "lastCheckedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "sourceUrl", "sourceType", "license", "attribution", "lastCheckedAt"]
+    },
+    "DestinationMedia": {
+      "title": "DestinationMedia",
+      "description": "Attributed media metadata linked to a destination.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "destinationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["photo", "panorama", "video", "illustration", "archival"]
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "altText": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "attribution": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "license": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "isPrimary": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "destinationId",
+        "mediaType",
+        "mediaUrl",
+        "altText",
+        "attribution",
+        "license",
+        "isPrimary",
+        "sortOrder"
+      ]
+    },
+    "DestinationModel": {
+      "title": "DestinationModel",
+      "description": "Registry entry for verified 3D GLB/glTF landmark assets.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "destinationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modelUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "format": {
+          "type": "string",
+          "enum": ["glb", "gltf", "3d_tiles"]
+        },
+        "fileSize": {
+          "type": "number"
+        },
+        "modelType": {
+          "type": "string",
+          "enum": ["photogrammetry", "architectural", "terrain_patch", "landmark"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "verified", "published", "deprecated"]
+        },
+        "attribution": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "destinationId",
+        "modelUrl",
+        "format",
+        "fileSize",
+        "modelType",
+        "status",
+        "attribution",
+        "createdAt"
+      ]
+    },
+    "SavedTrip": {
+      "title": "SavedTrip",
+      "description": "User-owned saved trip itinerary storing up to 30 ordered destination IDs.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "destinationIds": {
+          "type": "array",
+          "description": "Bounded list (max 30) of destination IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "name", "destinationIds", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminAllowlistEntry" },
+      "description": "Administrator UID allowlist managed strictly out-of-band in the Firebase Console."
+    },
+    "/userProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profiles (PII restricted to owner or admin)."
+    },
+    "/districts/{districtId}": {
+      "schema": { "$ref": "#/entities/District" },
+      "description": "Jharkhand districts catalog (public read when published; admin write)."
+    },
+    "/destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/Destination" },
+      "description": "Tourist destinations (public read when published; admin write)."
+    },
+    "/facilities/{facilityId}": {
+      "schema": { "$ref": "#/entities/Facility" },
+      "description": "Nearby visitor facilities (public read when active and verified; admin write)."
+    },
+    "/dataSources/{sourceId}": {
+      "schema": { "$ref": "#/entities/DataSource" },
+      "description": "Source attribution catalog (public read; admin write)."
+    },
+    "/destinationMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/DestinationMedia" },
+      "description": "Attributed destination media metadata (public read; admin write)."
+    },
+    "/destinationModels/{modelId}": {
+      "schema": { "$ref": "#/entities/DestinationModel" },
+      "description": "3D asset registry (public read when published; admin write)."
+    },
+    "/savedTrips/{tripId}": {
+      "schema": { "$ref": "#/entities/SavedTrip" },
+      "description": "User-owned saved trip plans (strictly private to owner and admin)."
+    }
+  }
+}

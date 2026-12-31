@@ -1,0 +1,6 @@
+{
+  "name": "Jharkhand 3D Explorer",
+  "description": "Phase 1 foundation and spatial database architecture for Jharkhand 3D Explorer, a geographical tourism platform covering pilot districts Ranchi, Deoghar, and East Singhbhum.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

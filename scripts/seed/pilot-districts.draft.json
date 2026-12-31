@@ -1,0 +1,42 @@
+{
+  "districts": [
+    {
+      "id": "ranchi",
+      "name": "Ranchi",
+      "slug": "ranchi",
+      "division": "South Chotanagpur",
+      "shortDescription": "Pilot district draft awaiting verified boundary GeoJSON and source attribution.",
+      "description": "Unverified draft record for Ranchi district. Do not publish until official boundaries and source references are confirmed.",
+      "destinationCount": 0,
+      "publicationStatus": "draft",
+      "verificationStatus": "unverified",
+      "sourceReferences": []
+    },
+    {
+      "id": "deoghar",
+      "name": "Deoghar",
+      "slug": "deoghar",
+      "division": "Santhal Pargana",
+      "shortDescription": "Pilot district draft awaiting verified boundary GeoJSON and source attribution.",
+      "description": "Unverified draft record for Deoghar district. Do not publish until official boundaries and source references are confirmed.",
+      "destinationCount": 0,
+      "publicationStatus": "draft",
+      "verificationStatus": "unverified",
+      "sourceReferences": []
+    },
+    {
+      "id": "east-singhbhum",
+      "name": "East Singhbhum",
+      "slug": "east-singhbhum",
+      "division": "Kolhan",
+      "shortDescription": "Pilot district draft awaiting verified boundary GeoJSON and source attribution.",
+      "description": "Unverified draft record for East Singhbhum district. Do not publish until official boundaries and source references are confirmed.",
+      "destinationCount": 0,
+      "publicationStatus": "draft",
+      "verificationStatus": "unverified",
+      "sourceReferences": []
+    }
+  ],
+  "destinations": [],
+  "facilities": []
+}

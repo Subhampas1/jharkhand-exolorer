@@ -1,0 +1,480 @@
+@import "tailwindcss";
+
+@theme {
+  /* Display & Body Typography */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-heading: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Seamless Misty Blue-Sky & Sohrai Ochre Palette */
+  --color-bg-primary: #1f3b52;
+  --color-bg-secondary: #26455d;
+  --color-bg-elevated: #2e516b;
+  --color-aqua: #f0cfa0;        /* Warm Sohrai ochre-gold accent */
+  --color-aqua-soft: #d5e4f0;   /* Airy sky mist blue */
+  --color-mist: #d5e4f0;
+  --color-dawn: #f0cfa0;
+  --color-earth-beige: #f6e3c2;
+  --color-earth-beige-hover: #fff1d8;
+  --color-warm-white: #fffaf2;
+  --color-slate-blue: #234157;
+  --color-muted: #c2d6e6;
+  --color-accent: #f0cfa0;
+  --color-success: #93ccb4;
+  --color-warning: #ecc07b;
+  --color-error: #e6928c;
+  --color-border-subtle: rgba(255, 248, 236, 0.22);
+
+  /* Preserved aliases */
+  --color-forest-deep: var(--color-bg-primary);
+  --color-forest-surface: var(--color-bg-secondary);
+  --color-forest-elevated: var(--color-bg-elevated);
+  --color-canvas: var(--color-bg-primary);
+  --color-surface: var(--color-bg-secondary);
+  --color-border-hairline: var(--color-border-subtle);
+  --color-ink: var(--color-warm-white);
+  --color-ink-muted: var(--color-muted);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #234157;
+  color: var(--color-warm-white);
+  font-family: var(--font-sans);
+}
+
+body {
+  background:
+    radial-gradient(ellipse 85% 58% at 10% 8%, rgba(242, 212, 168, 0.16), transparent 62%),
+    radial-gradient(ellipse 78% 58% at 92% 14%, rgba(196, 224, 244, 0.20), transparent 64%),
+    radial-gradient(ellipse 80% 54% at 50% 96%, rgba(138, 178, 206, 0.18), transparent 66%),
+    linear-gradient(180deg, #2d4e68 0%, #244259 38%, #1e3b52 70%, #284862 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Ambient drifting sunrise glow & valley mist bands (GPU compositor only) */
+@keyframes dawnGlowDrift {
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.12);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.55;
+  }
+}
+
+@keyframes ridgeMistDrift {
+  0% {
+    transform: translate3d(5%, -2%, 0) scale(1.06);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(-6%, 3%, 0) scale(0.96);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(5%, -2%, 0) scale(1.06);
+    opacity: 0.45;
+  }
+}
+
+@keyframes mistVeilSlide {
+  0% {
+    transform: translate3d(-8%, 0, 0);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translate3d(8%, -1.5%, 0);
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(-8%, 0, 0);
+    opacity: 0.14;
+  }
+}
+
+@keyframes dawnSheen {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.ambient-dawn-glow {
+  animation: dawnGlowDrift 24s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-ridge-mist {
+  animation: ridgeMistDrift 30s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-mist-veil {
+  animation: mistVeilSlide 36s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes cloudDriftLeft {
+  0%,
+  100% {
+    transform: translate3d(-3%, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(5%, -8%, 0) scale(1.06);
+    opacity: 0.9;
+  }
+}
+
+@keyframes cloudDriftRight {
+  0%,
+  100% {
+    transform: translate3d(3%, 0, 0) scale(1.03);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate3d(-5%, -6%, 0) scale(0.98);
+    opacity: 0.88;
+  }
+}
+
+.cloud-drift-left {
+  animation: cloudDriftLeft 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.cloud-drift-right {
+  animation: cloudDriftRight 26s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Destination Theme Hero Effects (GPU compositor only) */
+@keyframes waterfallMistDrop {
+  0% {
+    transform: translate3d(0, -14%, 0) scaleY(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.42;
+  }
+  80% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(0, 18%, 0) scaleY(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes sprayFloatUp {
+  0% {
+    transform: translate3d(0, 12%, 0) scale(0.86);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(6%, -30%, 0) scale(1.24);
+    opacity: 0;
+  }
+}
+
+@keyframes lakeShimmerWave {
+  0% {
+    transform: translate3d(-6%, 0, 0) scaleX(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(6%, 0, 0) scaleX(1.08);
+    opacity: 0.48;
+  }
+  100% {
+    transform: translate3d(-6%, 0, 0) scaleX(1);
+    opacity: 0.22;
+  }
+}
+
+@keyframes canopyRaySway {
+  0% {
+    transform: rotate(-22deg) translate3d(-4%, 0, 0);
+    opacity: 0.16;
+  }
+  50% {
+    transform: rotate(-18deg) translate3d(5%, 0, 0);
+    opacity: 0.34;
+  }
+  100% {
+    transform: rotate(-22deg) translate3d(-4%, 0, 0);
+    opacity: 0.16;
+  }
+}
+
+@keyframes emberRiseSlow {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(18px, -140px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes fireflyFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.18;
+  }
+  35% {
+    transform: translate3d(22px, -24px, 0) scale(1.15);
+    opacity: 0.9;
+  }
+  70% {
+    transform: translate3d(-14px, -48px, 0) scale(0.95);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(8px, -72px, 0) scale(0.85);
+    opacity: 0.18;
+  }
+}
+
+@keyframes sacredHaloBreath {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.16;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.32;
+  }
+  100% {
+    transform: scale(0.94);
+    opacity: 0.16;
+  }
+}
+
+@keyframes incenseCurl {
+  0% {
+    transform: translate3d(-5%, 10%, 0) scale(0.92);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.34;
+  }
+  70% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translate3d(8%, -26%, 0) scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes heroSlowZoom {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.theme-waterfall-ribbon {
+  animation: waterfallMistDrop 8.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.theme-spray-mote {
+  animation: sprayFloatUp 7.5s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.theme-lake-shimmer {
+  animation: lakeShimmerWave 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.theme-canopy-ray {
+  animation: canopyRaySway 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.theme-ember-rise {
+  animation: emberRiseSlow 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.theme-firefly {
+  animation: fireflyFloat 9.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.theme-halo-breath {
+  animation: sacredHaloBreath 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.theme-incense-curl {
+  animation: incenseCurl 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hero-slow-zoom {
+  animation: heroSlowZoom 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Core Clear Transparent Liquid-Glass Materials */
+.liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.03) 52%,
+    rgba(196, 224, 244, 0.08) 100%
+  );
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 250, 242, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(214, 232, 246, 0.14),
+    0 16px 42px rgba(10, 24, 38, 0.24);
+}
+
+.liquid-glass-strong {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(28, 56, 78, 0.34) 100%
+  );
+  backdrop-filter: blur(34px) saturate(185%);
+  -webkit-backdrop-filter: blur(34px) saturate(185%);
+  border: 1px solid rgba(255, 250, 242, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(214, 232, 246, 0.16),
+    0 20px 52px rgba(8, 22, 34, 0.32);
+}
+
+.liquid-glass-subtle {
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(210, 230, 246, 0.03) 100%
+  );
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 250, 242, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 10px 26px rgba(10, 24, 38, 0.16);
+}
+
+.liquid-specular {
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-specular::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 35%),
+    rgba(242, 204, 148, 0.16),
+    rgba(159, 184, 201, 0.06) 38%,
+    transparent 70%
+  );
+}
+
+.liquid-specular:hover::before {
+  opacity: 1;
+}
+
+.liquid-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 240, 0.36) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.liquid-sheen:hover::after {
+  animation: dawnSheen 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Minimal misty-blue scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(31, 59, 82, 0.45);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(232, 190, 130, 0.24);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 190, 130, 0.42);
+}

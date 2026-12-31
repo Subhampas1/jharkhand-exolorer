@@ -1,0 +1,506 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -----------------------------------------------------------------------
+    // Global Safety Net (Default Deny)
+    // -----------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -----------------------------------------------------------------------
+    // Shared Primitives
+    // -----------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'Subhampaswangrd@gmail.com'
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalHttpUrl(data, field, maxLen) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= maxLen &&
+        (data[field].size() == 0 || data[field].matches('^https?://.*'))
+      );
+    }
+
+    function isSafeMediaUrlValue(value, maxLen) {
+      return value is string &&
+        value.size() <= maxLen &&
+        (value.size() == 0 || value.matches('^(https?://|/).*'));
+    }
+
+    function isOptionalSafeMediaUrl(data, field, maxLen) {
+      return !(field in data) || isSafeMediaUrlValue(data[field], maxLen);
+    }
+
+    function isValidSlug(value, maxLen) {
+      return value is string &&
+        value.size() >= 2 &&
+        value.size() <= maxLen &&
+        value.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+    }
+
+    function isValidLatitude(val) {
+      return val is number && val >= -90 && val <= 90;
+    }
+
+    function isValidLongitude(val) {
+      return val is number && val >= -180 && val <= 180;
+    }
+
+    function isBoundedStringList(arr, maxSize) {
+      return arr is list &&
+        arr.size() <= maxSize &&
+        (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    // -----------------------------------------------------------------------
+    // Validation Blueprints
+    // -----------------------------------------------------------------------
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt']) &&
+        data.uid == uid &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        isOptionalHttpUrl(data, 'photoURL', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDistrict(data, districtId) {
+      return data.keys().hasAll([
+          'id', 'name', 'slug', 'division', 'shortDescription', 'description',
+          'destinationCount', 'publicationStatus', 'verificationStatus',
+          'sourceReferences', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'slug', 'division', 'shortDescription', 'description',
+          'centerLatitude', 'centerLongitude', 'boundaryGeoJSON', 'coverImage',
+          'destinationCount', 'publicationStatus', 'verificationStatus',
+          'sourceReferences', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == districtId &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        isValidSlug(data.slug, 80) &&
+        data.division is string && data.division.size() >= 2 && data.division.size() <= 80 &&
+        data.shortDescription is string && data.shortDescription.size() <= 300 &&
+        data.description is string && data.description.size() <= 4000 &&
+        (!('centerLatitude' in data) || isValidLatitude(data.centerLatitude)) &&
+        (!('centerLongitude' in data) || isValidLongitude(data.centerLongitude)) &&
+        isOptionalString(data, 'boundaryGeoJSON', 500000) &&
+        isOptionalSafeMediaUrl(data, 'coverImage', 500) &&
+        data.destinationCount is number && data.destinationCount >= 0 && data.destinationCount <= 10000 &&
+        data.publicationStatus in ['draft', 'published', 'archived'] &&
+        data.verificationStatus in ['unverified', 'pending_review', 'verified', 'deprecated'] &&
+        (data.publicationStatus != 'published' || data.verificationStatus == 'verified') &&
+        isBoundedStringList(data.sourceReferences, 20) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDestination(data, destinationId) {
+      return data.keys().hasAll([
+          'id', 'name', 'slug', 'districtId', 'category', 'shortDescription',
+          'description', 'latitude', 'longitude', 'modelStatus',
+          'publicationStatus', 'verificationStatus', 'sourceReferences',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'slug', 'districtId', 'city', 'category',
+          'shortDescription', 'description', 'latitude', 'longitude', 'address',
+          'coverImage', 'gallery', 'bestVisitingSeason', 'openingHours',
+          'entryFee', 'estimatedVisitDuration', 'accessibilityInformation',
+          'visitorGuidelines', 'modelUrl', 'modelStatus', 'publicationStatus',
+          'verificationStatus', 'sourceReferences', 'lastVerifiedAt',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id == destinationId &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        isValidSlug(data.slug, 120) &&
+        isValidId(data.districtId) &&
+        isOptionalString(data, 'city', 100) &&
+        data.category in [
+          'waterfall', 'temple', 'heritage', 'monument', 'lake',
+          'park', 'wildlife', 'hill_station', 'viewpoint', 'other'
+        ] &&
+        data.shortDescription is string && data.shortDescription.size() <= 300 &&
+        data.description is string && data.description.size() <= 8000 &&
+        isValidLatitude(data.latitude) &&
+        isValidLongitude(data.longitude) &&
+        isOptionalString(data, 'address', 300) &&
+        isOptionalSafeMediaUrl(data, 'coverImage', 500) &&
+        (!('gallery' in data) || isBoundedStringList(data.gallery, 20)) &&
+        isOptionalString(data, 'bestVisitingSeason', 200) &&
+        isOptionalString(data, 'openingHours', 300) &&
+        isOptionalString(data, 'entryFee', 200) &&
+        isOptionalString(data, 'estimatedVisitDuration', 100) &&
+        isOptionalString(data, 'accessibilityInformation', 500) &&
+        isOptionalString(data, 'visitorGuidelines', 1000) &&
+        isOptionalHttpUrl(data, 'modelUrl', 500) &&
+        data.modelStatus in ['none', 'coming_soon', 'draft', 'available'] &&
+        data.publicationStatus in ['draft', 'published', 'archived'] &&
+        data.verificationStatus in ['unverified', 'pending_review', 'verified', 'deprecated'] &&
+        (data.publicationStatus != 'published' || data.verificationStatus == 'verified') &&
+        isBoundedStringList(data.sourceReferences, 20) &&
+        isOptionalTimestamp(data, 'lastVerifiedAt') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFacility(data, facilityId) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'districtId', 'latitude', 'longitude',
+          'verificationStatus', 'sourceReferences', 'isActive'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'category', 'districtId', 'latitude', 'longitude',
+          'address', 'phone', 'website', 'openingHours', 'verificationStatus',
+          'sourceReferences', 'lastVerifiedAt', 'isActive'
+        ]) &&
+        data.id == facilityId &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 150 &&
+        data.category in [
+          'hospital', 'hotel', 'railway_station', 'airport', 'bus_station',
+          'atm', 'petrol_pump', 'restaurant', 'parking', 'police_station'
+        ] &&
+        isValidId(data.districtId) &&
+        isValidLatitude(data.latitude) &&
+        isValidLongitude(data.longitude) &&
+        isOptionalString(data, 'address', 300) &&
+        isOptionalString(data, 'phone', 40) &&
+        isOptionalHttpUrl(data, 'website', 500) &&
+        isOptionalString(data, 'openingHours', 300) &&
+        data.verificationStatus in ['unverified', 'pending_review', 'verified', 'deprecated'] &&
+        isBoundedStringList(data.sourceReferences, 20) &&
+        isOptionalTimestamp(data, 'lastVerifiedAt') &&
+        data.isActive is bool;
+    }
+
+    function isValidDataSource(data, sourceId) {
+      return data.keys().hasAll([
+          'id', 'name', 'sourceUrl', 'sourceType', 'license', 'attribution', 'lastCheckedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'sourceUrl', 'sourceType', 'license', 'attribution',
+          'usageNotes', 'lastCheckedAt'
+        ]) &&
+        data.id == sourceId &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+        data.sourceUrl is string && data.sourceUrl.size() <= 500 && data.sourceUrl.matches('^https?://.*') &&
+        data.sourceType in [
+          'government_portal', 'openstreetmap', 'district_administration',
+          'licensed_media', 'licensed_3d_asset', 'field_survey', 'other'
+        ] &&
+        data.license is string && data.license.size() <= 160 &&
+        data.attribution is string && data.attribution.size() <= 400 &&
+        isOptionalString(data, 'usageNotes', 500) &&
+        data.lastCheckedAt is timestamp;
+    }
+
+    function isValidDestinationMedia(data, mediaId) {
+      return data.keys().hasAll([
+          'id', 'destinationId', 'mediaType', 'mediaUrl', 'altText',
+          'attribution', 'license', 'isPrimary', 'sortOrder'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'destinationId', 'mediaType', 'mediaUrl', 'thumbnailUrl',
+          'altText', 'attribution', 'license', 'isPrimary', 'sortOrder'
+        ]) &&
+        data.id == mediaId &&
+        isValidId(data.id) &&
+        isValidId(data.destinationId) &&
+        data.mediaType in ['photo', 'panorama', 'video', 'illustration', 'archival'] &&
+        isSafeMediaUrlValue(data.mediaUrl, 500) &&
+        isOptionalSafeMediaUrl(data, 'thumbnailUrl', 500) &&
+        data.altText is string && data.altText.size() >= 2 && data.altText.size() <= 240 &&
+        data.attribution is string && data.attribution.size() <= 300 &&
+        data.license is string && data.license.size() <= 160 &&
+        data.isPrimary is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000;
+    }
+
+    function isValidDestinationModel(data, modelId) {
+      return data.keys().hasAll([
+          'id', 'destinationId', 'modelUrl', 'format', 'fileSize',
+          'modelType', 'status', 'attribution', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'destinationId', 'modelUrl', 'format', 'fileSize',
+          'modelType', 'status', 'attribution', 'createdAt'
+        ]) &&
+        data.id == modelId &&
+        isValidId(data.id) &&
+        isValidId(data.destinationId) &&
+        isSafeMediaUrlValue(data.modelUrl, 500) &&
+        data.format in ['glb', 'gltf', '3d_tiles'] &&
+        data.fileSize is number && data.fileSize > 0 && data.fileSize <= 500000000 &&
+        data.modelType in ['photogrammetry', 'architectural', 'terrain_patch', 'landmark'] &&
+        data.status in ['draft', 'verified', 'published', 'deprecated'] &&
+        data.attribution is string && data.attribution.size() <= 300 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSavedTrip(data, tripId) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'destinationIds', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'name', 'destinationIds', 'createdAt', 'updatedAt']) &&
+        data.id == tripId &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        isBoundedStringList(data.destinationIds, 30) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. /admins/{adminUid} — Out-of-band console allowlist
+    // -----------------------------------------------------------------------
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. /userProfiles/{uid} — Strict PII Isolation
+    // -----------------------------------------------------------------------
+    match /userProfiles/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) &&
+        isVerifiedEmail() &&
+        request.auth.uid == uid &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) &&
+        isVerifiedEmail() &&
+        isValidUserProfile(incoming(), uid) &&
+        (
+          (
+            request.auth.uid == uid &&
+            incoming().uid == existing().uid &&
+            incoming().email == existing().email &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
+          ) || isAdmin()
+        );
+      allow delete: if isValidId(uid) && (isAdmin() || (isVerifiedEmail() && request.auth.uid == uid));
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. /districts/{districtId}
+    // -----------------------------------------------------------------------
+    match /districts/{districtId} {
+      allow get: if isValidId(districtId) && (existing().publicationStatus == 'published' || isAdmin());
+      allow list: if existing().publicationStatus == 'published' || isAdmin();
+      allow create: if isValidId(districtId) &&
+        isAdmin() &&
+        isValidDistrict(incoming(), districtId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(districtId) &&
+        isAdmin() &&
+        isValidDistrict(incoming(), districtId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'slug', 'division', 'shortDescription', 'description',
+          'centerLatitude', 'centerLongitude', 'boundaryGeoJSON', 'coverImage',
+          'destinationCount', 'publicationStatus', 'verificationStatus',
+          'sourceReferences', 'updatedAt'
+        ]);
+      allow delete: if isValidId(districtId) && isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. /destinations/{destinationId}
+    // -----------------------------------------------------------------------
+    match /destinations/{destinationId} {
+      allow get: if isValidId(destinationId) && (existing().publicationStatus == 'published' || isAdmin());
+      allow list: if existing().publicationStatus == 'published' || isAdmin();
+      allow create: if isValidId(destinationId) &&
+        isAdmin() &&
+        isValidDestination(incoming(), destinationId) &&
+        exists(/databases/$(database)/documents/districts/$(incoming().districtId)) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(destinationId) &&
+        isAdmin() &&
+        isValidDestination(incoming(), destinationId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/districts/$(incoming().districtId)) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'slug', 'districtId', 'city', 'category', 'shortDescription',
+          'description', 'latitude', 'longitude', 'address', 'coverImage',
+          'gallery', 'bestVisitingSeason', 'openingHours', 'entryFee',
+          'estimatedVisitDuration', 'accessibilityInformation', 'visitorGuidelines',
+          'modelUrl', 'modelStatus', 'publicationStatus', 'verificationStatus',
+          'sourceReferences', 'lastVerifiedAt', 'updatedAt'
+        ]);
+      allow delete: if isValidId(destinationId) && isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. /facilities/{facilityId}
+    // -----------------------------------------------------------------------
+    match /facilities/{facilityId} {
+      allow get: if isValidId(facilityId) && (
+        (existing().isActive == true && existing().verificationStatus == 'verified') || isAdmin()
+      );
+      allow list: if (existing().isActive == true && existing().verificationStatus == 'verified') || isAdmin();
+      allow create: if isValidId(facilityId) &&
+        isAdmin() &&
+        isValidFacility(incoming(), facilityId) &&
+        exists(/databases/$(database)/documents/districts/$(incoming().districtId));
+      allow update: if isValidId(facilityId) &&
+        isAdmin() &&
+        isValidFacility(incoming(), facilityId) &&
+        incoming().id == existing().id &&
+        exists(/databases/$(database)/documents/districts/$(incoming().districtId)) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'districtId', 'latitude', 'longitude', 'address',
+          'phone', 'website', 'openingHours', 'verificationStatus',
+          'sourceReferences', 'lastVerifiedAt', 'isActive'
+        ]);
+      allow delete: if isValidId(facilityId) && isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. /dataSources/{sourceId}
+    // -----------------------------------------------------------------------
+    match /dataSources/{sourceId} {
+      allow get: if isValidId(sourceId);
+      allow list: if true;
+      allow create: if isValidId(sourceId) &&
+        isAdmin() &&
+        isValidDataSource(incoming(), sourceId);
+      allow update: if isValidId(sourceId) &&
+        isAdmin() &&
+        isValidDataSource(incoming(), sourceId) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'sourceUrl', 'sourceType', 'license', 'attribution',
+          'usageNotes', 'lastCheckedAt'
+        ]);
+      allow delete: if isValidId(sourceId) && isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. /destinationMedia/{mediaId}
+    // -----------------------------------------------------------------------
+    match /destinationMedia/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if true;
+      allow create: if isValidId(mediaId) &&
+        isAdmin() &&
+        isValidDestinationMedia(incoming(), mediaId) &&
+        exists(/databases/$(database)/documents/destinations/$(incoming().destinationId));
+      allow update: if isValidId(mediaId) &&
+        isAdmin() &&
+        isValidDestinationMedia(incoming(), mediaId) &&
+        incoming().id == existing().id &&
+        exists(/databases/$(database)/documents/destinations/$(incoming().destinationId)) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'destinationId', 'mediaType', 'mediaUrl', 'thumbnailUrl', 'altText',
+          'attribution', 'license', 'isPrimary', 'sortOrder'
+        ]);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. /destinationModels/{modelId}
+    // -----------------------------------------------------------------------
+    match /destinationModels/{modelId} {
+      allow get: if isValidId(modelId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isValidId(modelId) &&
+        isAdmin() &&
+        isValidDestinationModel(incoming(), modelId) &&
+        exists(/databases/$(database)/documents/destinations/$(incoming().destinationId)) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(modelId) &&
+        isAdmin() &&
+        isValidDestinationModel(incoming(), modelId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        exists(/databases/$(database)/documents/destinations/$(incoming().destinationId)) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'destinationId', 'modelUrl', 'format', 'fileSize', 'modelType',
+          'status', 'attribution'
+        ]);
+      allow delete: if isValidId(modelId) && isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. /savedTrips/{tripId} — Owner-isolated itineraries
+    // -----------------------------------------------------------------------
+    match /savedTrips/{tripId} {
+      allow get: if isValidId(tripId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(tripId) &&
+        isVerifiedEmail() &&
+        isValidSavedTrip(incoming(), tripId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(tripId) &&
+        isVerifiedEmail() &&
+        isValidSavedTrip(incoming(), tripId) &&
+        (
+          (
+            existing().userId == request.auth.uid &&
+            incoming().id == existing().id &&
+            incoming().userId == existing().userId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'destinationIds', 'updatedAt'])
+          ) || isAdmin()
+        );
+      allow delete: if isValidId(tripId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+  }
+}

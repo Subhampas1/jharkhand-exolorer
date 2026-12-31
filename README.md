@@ -1,11 +1,29 @@
-<div align="center">
+# Jharkhand 3D Explorer
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**Phase 1 — Foundation (Completed)**
 
-  <h1>Built with AI Studio</h2>
+A free-tier geographical tourism platform for Jharkhand, India, built with React 19, TypeScript, Tailwind CSS v4, and Firebase Spark (Authentication, Cloud Firestore, and static Firebase Hosting). Pilot districts: **Ranchi**, **Deoghar**, and **East Singhbhum** (architecture supports all 24 districts).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Current Phase Status
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+See [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) for completed Phase 1 milestones and Phases 2–9 roadmap.
 
-</div>
+## Quick Start
+
+```bash
+npm install
+npm run lint
+npm run lint:rules
+npm run build
+npm run dev
+```
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Design](docs/DATABASE.md)
+- [Firebase Setup & Spark Hosting](docs/FIREBASE_SETUP.md)
+- [Security Model](docs/SECURITY.md)
+- [Data Sources & Verification Policy](docs/DATA_SOURCES.md)
+- [Development Guide](docs/DEVELOPMENT.md)
+- [Security Specification (Dirty Dozen)](security_spec.md)
